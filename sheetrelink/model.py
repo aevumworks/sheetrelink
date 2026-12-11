@@ -1,0 +1,166 @@
+"""A per-document binary classifier over rotation-aware page similarities."""
+
+import numpy as np
+from scipy.ndimage import gaussian_filter
+from scipy.optimize import minimize
+from scipy.special import expit
+
+SIDE = 96
+CHANNELS = ("ink", "blurred", "blocks", "profiles", "edges")
+# A common drawing frame should not dominate the interior.
+_ramp = np.clip(np.minimum(np.arange(SIDE), np.arange(SIDE)[::-1]) / 9, .1, 1)
+_WINDOW = np.outer(_ramp, _ramp).astype(np.float32)
+
+
+def _normalize(x):
+    flat = x.reshape(len(x), -1)
+    return flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-8)
+
+
+def describe(pages):
+    """Compute unit-length descriptors for a batch of normalized ink maps."""
+    x = pages * _WINDOW
+    blurred = gaussian_filter(x, sigma=(0, 1.25, 1.25))
+    blocks = x.reshape(len(x), 12, 8, 12, 8).mean(axis=(2, 4))
+    profiles = np.concatenate((blurred.mean(1), blurred.mean(2)), axis=1)
+    edges = np.abs(x - blurred)
+    return tuple(map(_normalize, (x, blurred, blocks, profiles, edges)))
+
+
+def _shift(x, dy, dx):
+    y = np.zeros_like(x)
+    h, w = x.shape
+    y[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] = \
+        x[max(0, -dy):h - max(0, dy), max(0, -dx):w - max(0, dx)]
+    return y
+
+
+def center_ink(page):
+    """Center the central 99% of ink mass, ignoring stray scan specks."""
+    offsets = []
+    for axis in (1, 0):
+        mass = np.cumsum(page.sum(axis=axis))
+        lo, hi = np.searchsorted(mass, mass[-1] * np.array([.005, .995]))
+        offsets.append((SIDE - 1 - int(lo) - int(hi)) // 2)
+    return _shift(page, *offsets)
+
+
+def fit(pages):
+    """Build balanced positive and negative pairs using only the old pages."""
+    rng = np.random.default_rng(713)
+    sample = pages[np.linspace(0, len(pages) - 1, min(len(pages), 64), dtype=int)]
+    anchors, examples, labels = [], [], []
+    for i, page in enumerate(sample):
+        for trial in range(8):
+            dx, dy = (0, 0) if trial < 4 else rng.integers(-1, 2, 2)
+            edited = _shift(page, dy, dx)
+            y, x = rng.integers(6, SIDE - 30, 2)
+            edited[y:y + 24, x:x + 24] *= .1
+            if rng.random() < .5:
+                edited = gaussian_filter(edited, .7)
+            # Alternate real alternatives with disrupted layouts. This also
+            # supplies negatives for single-sheet inputs and repeated sheets.
+            j = (i + rng.integers(1, max(2, len(sample)))) % len(sample)
+            other = sample[j]
+            if np.array_equal(other, page) or rng.random() < .35:
+                cells = edited.reshape(3, 32, 3, 32).transpose(0, 2, 1, 3)
+                cells = cells.reshape(9, 32, 32)[rng.permutation(9)]
+                other = cells.reshape(3, 3, 32, 32).transpose(0, 2, 1, 3).reshape(page.shape)
+            anchors.extend((page, page))
+            examples.extend((edited, other))
+            labels.extend((1, 0))
+
+    a, b = describe(np.stack(anchors)), describe(np.stack(examples))
+    features = np.column_stack([(u * v).sum(1) for u, v in zip(a, b)]).astype(float)
+    target = np.array(labels)
+    center = features.mean(axis=0)
+    scale = np.maximum(features.std(axis=0), .05)
+    features = (features - center) / scale
+
+    def objective(params):
+        weights = params[:-1]
+        z = features @ weights + params[-1]
+        loss = np.mean(np.logaddexp(0, z) - target * z) + .02 * weights @ weights
+        residual = (expit(z) - target) / len(z)
+        gradient = np.r_[features.T @ residual + .04 * weights, residual.sum()]
+        return loss, gradient
+
+    # Non-negative weights: a closer descriptor cannot hurt a pair.
+    fitted = minimize(objective, np.zeros(len(CHANNELS) + 1), jac=True,
+                      method="L-BFGS-B", bounds=[(0, None)] * len(CHANNELS) + [(None, None)])
+    if not fitted.success:
+        raise RuntimeError(f"Learning failed: {fitted.message}")
+    weights = fitted.x[:-1] / scale
+    return np.r_[weights, fitted.x[-1] - center @ weights]
+
+
+def score_pairs(old, new, params):
+    """Return the best score and CCW correction of each new page against each old page."""
+    reference = describe(old)
+    best = np.full((len(old), len(new)), -np.inf)
+    angles = np.zeros(best.shape, dtype=int)
+    for k in range(4):
+        candidate = describe(np.rot90(new, k, axes=(1, 2)))
+        z = np.full(best.shape, params[-1])
+        for w, a, b in zip(params[:-1], reference, candidate):
+            z += w * (a @ b.T)
+        improved = z > best
+        angles[improved] = 90 * k
+        best[improved] = z[improved]
+    return expit(best), angles
+
+
+def _choices(scores):
+    """Stable best and second-best candidates, with zero as the null baseline."""
+    order = np.argsort(-scores, axis=1, kind="stable")[:, :2]
+    ranked = np.take_along_axis(scores, order, axis=1)
+    gaps = ranked[:, 0] - (ranked[:, 1] if ranked.shape[1] == 2 else 0)
+    return order, gaps
+
+
+def match(old, new, min_score=.65, min_gap=.08):
+    """Accept only reciprocal, well-separated pairs. None marks a blank page."""
+    left = [i for i, p in enumerate(old) if p is not None]
+    right = [i for i, p in enumerate(new) if p is not None]
+
+    def initial(pages):
+        return [dict(page=i, state="blank" if p is None else "unpaired", candidates=[])
+                for i, p in enumerate(pages, 1)]
+
+    result = dict(before=initial(old), after=initial(new), model=None,
+                  thresholds={"score": min_score, "gap": min_gap})
+    if not left or not right:
+        return result
+    refs = np.stack([center_ink(old[i]) for i in left])
+    queries = np.stack([center_ink(new[i]) for i in right])
+    params = fit(refs)
+    result["model"] = dict(weights=dict(zip(CHANNELS, params[:-1].tolist())),
+                           intercept=float(params[-1]), training_pairs=min(len(refs), 64) * 16)
+    scores, angles = score_pairs(refs, queries, params)
+    forward, left_gap = _choices(scores)
+    reverse, right_gap = _choices(scores.T)
+
+    def decide(rows, indices, others, values, turns, top, back, gaps, opposite_gaps):
+        for i, index in enumerate(indices):
+            j = top[i, 0]
+            record = rows[index]
+            record["candidates"] = [
+                dict(page=others[k] + 1, score=round(float(values[i, k]), 6),
+                     rotate_after_ccw=int(turns[i, k])) for k in top[i]
+            ]
+            record["gap"] = round(float(gaps[i]), 6)
+            record["reverse_gap"] = round(float(opposite_gaps[j]), 6)
+            if values[i, j] < min_score:
+                record.update(state="unpaired", reason="low score")
+            elif back[j, 0] != i:
+                record.update(state="review", reason="not reciprocal")
+            elif gaps[i] < min_gap:
+                record.update(state="review", reason="close scores")
+            elif opposite_gaps[j] < min_gap:
+                record.update(state="review", reason="reverse tie")
+            else:
+                record.update(state="paired", partner=others[j] + 1)
+
+    decide(result["before"], left, right, scores, angles, forward, reverse, left_gap, right_gap)
+    decide(result["after"], right, left, scores.T, angles.T, reverse, forward, right_gap, left_gap)
+    return result

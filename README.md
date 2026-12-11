@@ -1,2 +1,65 @@
-# sheetrelink
-Match reordered architectural PDF sheets offline. A small self-supervised model learns from your drawings, flags lookalikes and exports visual, CSV and JSON reports.
+# SheetRelink
+
+**Find the same drawing in two PDFs, even when the sheet order changes.**
+
+An architect sends back a revision. Sheet 3 moved to the front and turned sideways. Two other pages look identical. Before running a visual diff, you need to know which sheets belong together.
+
+SheetRelink learns a small visual matching model from the earlier PDF on your CPU. It searches the entire revision in four orientations and sets uncertain matches aside for review. It works with raster scans and vector PDFs without page labels, OCR, model downloads or cloud calls.
+
+[中文说明](README.zh-CN.md) · [Download a release](https://github.com/aevumworks/sheetrelink/releases) · [Reproduce the checks](docs/validation.md)
+
+![First page of the generated report. Before 3 matches After 1 after a quarter turn. Before 5 has two equally strong candidates and stays unresolved.](docs/review.png)
+
+## Try it on six fictional drawings
+
+Use Python 3.10+ in a clean environment. From the extracted source directory, run
+
+```sh
+python -m pip install .
+python -m sheetrelink demo --out demo
+```
+
+Open `demo/review.pdf`. Look at row 5 first. Both proposed pages score about **0.97**. The model leaves the partner empty because the two candidates are indistinguishable.
+
+| Before | After | What to check |
+| --- | --- | --- |
+| 1, 2, 3 | 3, 4, 1 | The third pair needs a 90° counterclockwise correction |
+| 4 | — | Removed from the revision |
+| 5 | 5 or 6 | A duplicate blocks automatic pairing |
+| 6 | — | Blank |
+| — | 2, 7 | One new drawing and a blank page |
+
+## Match your own drawings
+
+```sh
+python -m sheetrelink match old.pdf revised.pdf --out results
+```
+
+Choose a new or empty output directory. The inputs stay unchanged. Once dependencies are installed the program runs offline. The report contains thumbnails of your drawings, so treat it with the same care as the originals.
+
+- **review.pdf** shows each old page and its accepted partner, then unresolved new pages. The preview rotates accepted new sheets into the old orientation.
+- **pairs.csv** contains a row for each page in both directions. To get one row per accepted pair, filter to `source=before` and `status=paired`. Use `partner` for downstream comparisons. `best_candidate` may be rejected.
+- **pairs.json** records top candidates, both margins, decision reasons, thresholds and the learned weights. Page numbers start at 1. `rotate_after_ccw` always applies to the newer page.
+
+## How a page earns a match
+
+1. Render each page in grayscale. Center the middle 99% of ink mass on a 96 × 96 map and reduce the influence of the outer frame.
+2. Sample up to 64 nonblank old sheets. Make positive training pairs with small shifts, partial erasures and blur. Use different sheets and shuffled layout patches as negatives. Fit a nonnegative, regularized logistic regression to cosine similarities across five descriptors. No human labels or pretrained weights are required.
+3. Score every old/new combination at 0°, 90°, 180° and 270°. Keep the best orientation. A pair must rank first in both directions, clear `--min-score 0.65` and beat the second candidate on each side by at least `--min-gap 0.08`. Increase either threshold to accept fewer automatic links.
+
+**Review** signals a close alternative or a conflicting reverse match. **Unpaired** means the score was too low or the other set had no usable pages. **Blank** means the image had very little measurable ink. Scores rank candidates within one run. They are not calibrated probabilities of correctness.
+
+## Limits
+
+Designed for light-background drawing sets with roughly consistent scales and margins. Repeated floor plates, faint scans, dominant title blocks, skew, substantial cropping and major redesigns can cause misses or false links. The model assumes most distinct old sheets are useful negative examples. Compare costs grow with the product of the two page counts. Start with a small set and verify proposed links before making decisions. SheetRelink maps pages and leaves change detection to your existing diff tool.
+
+## Development
+
+```sh
+python -m unittest discover -s tests -v
+python bench.py
+```
+
+The [validation notes](docs/validation.md) separate the synthetic stress run from a public archive replay. To report a problem, include the thresholds, page numbers and a minimal example you are allowed to share. Please keep confidential drawings out of public issues.
+
+[MIT](LICENSE) for the original code and generated demo. Runtime dependencies are installed separately and keep their own licenses, including [pypdfium2 and PDFium](https://pypdfium2.readthedocs.io/en/stable/readme.html#licensing).
