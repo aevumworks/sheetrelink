@@ -54,3 +54,18 @@ engineering changes. Even the seven-pixel page may contain a meaningful
 small change. Do not use a pixel count as a correctness or approval rule.
 The script saves all selected pages, not just the outlier; no source
 drawings or generated real-project images are bundled.
+
+## Collect selected overlays into a compact review PDF
+
+```sh
+python examples/overlay_review_report.py sparks-overlay-review/overlay-* --out selected-review.pdf
+```
+
+Supply 1–32 overlay directories explicitly. The notebook checks the actual
+PNG colors against each JSON count, refuses duplicate page numbers and
+never overwrites an existing output. A summary orders the supplied pairs
+by the fraction of differing compared pixels, followed by one image and
+legend per pair. It excludes unexamined borders from the denominator.
+This is an ordering for inspection, not a severity ranking; the report
+does not establish that every required pair was supplied, authenticate
+the inputs or validate geometry. Keep the PDF private for private drawings.
