@@ -35,3 +35,40 @@ feature value is exactly equal in the test environment.
 ```sh
 python -m unittest tests.test_training_features -v
 ```
+
+## Combined optimizations, full pipeline replay
+
+The training and top-two changes together were measured against the
+pre-optimization source `1388a66b75f07349eda1f83cec53d94fc3a0b15a`
+using current source `16168f2a0e0eecc7e149377c8b97d0aa7442e8f4`.
+The same generated 65-page older and 65-page newer PDFs (including
+duplicates, removals, new pages, rotations, shifts and blanks) were
+processed by two separate Linux processes per run. Wall time includes
+process launch, PDF decoding, fitting, scoring and report writing.
+
+| Sequential run order | Baseline peak RSS | Current peak RSS | Baseline wall time | Current wall time |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline first | 494,144 KiB | 151,616 KiB | 11.840 s | 7.474 s |
+| Current first | 493,752 KiB | 151,352 KiB | 9.217 s | 8.959 s |
+
+Both runs observed roughly 69% lower peak RSS. Wall time varied
+substantially with run order, so these two measurements do not support
+a stable whole-pipeline speedup factor. Both variants produced 58
+accepted links and byte-identical `pairs.json`, `pairs.csv` and
+`review.pdf` (the PDF SHA-256 was
+`c7a75dc87250d1c305e7b50ae5e33f33a73ee4523a48f436ca551df6d2bd6880`
+in both runs). This is controlled synthetic equivalence, not a
+new estimate of drawing-matching accuracy.
+
+From the current source checkout, with the baseline already checked out
+in a separate trusted local folder and dependencies installed:
+
+```sh
+python -m examples.full_pipeline_replay /path/to/baseline
+python -m examples.full_pipeline_replay /path/to/baseline --current-first
+```
+
+The replay executes the trusted local baseline and current source.
+It generates PDF fixtures and outputs only in temporary directories;
+no network or real drawings are needed. It reports Linux RSS units,
+output hashes, exact equality, run order and elapsed time.
