@@ -31,3 +31,26 @@ repeated patterns and different PDF render settings can change pixels.
 It does not measure dimensions or certify construction correctness.
 The local output depicts the supplied documents; treat it as private
 when the inputs are confidential. No uploads or original-file changes.
+
+## Real public drawing replay: all 17 accepted pairs
+
+With the [two pinned City of Sparks drawing editions](SPARKS-REVISION-REPLAY.md),
+run the separate whole-set pilot from the repository root:
+
+```sh
+OPENBLAS_NUM_THREADS=1 python examples/sparks_overlay_replay.py original.pdf revised.pdf --out sparks-overlay-review
+```
+
+Observed on Linux at source commit `59f7f7d`: all 17 receipted pairs
+produced overlays of 960,000 pixels; all PNG color counts independently
+matched their JSON counts. All 17 whole-page translation candidates were
+zero, and no candidate shift was applied. Sixteen pages had between 7
+and 3,098 different binary ink pixels; page 3 had 133,959 (about 14%).
+The outlier overlay shows local plan content differs broadly while the
+title block and table still overlap. The experiment does **not** determine
+whether differences arise from actual edits, local repositioning or
+rendering changes. It flags a page warranting inspection, not 133,959
+engineering changes. Even the seven-pixel page may contain a meaningful
+small change. Do not use a pixel count as a correctness or approval rule.
+The script saves all selected pages, not just the outlier; no source
+drawings or generated real-project images are bundled.
