@@ -41,3 +41,6 @@ the classifier. Keep the original older PDF and the exact source
 revision with a review report for reproducibility. If duplicate sheet
 identities are known, verify them independently instead of treating a
 high reciprocal score as proof of a unique match.
+
+Use the [accepted-link label audit](ACCEPTED-LABEL-AUDIT.md) to flag
+observed duplicate IDs on already accepted pairs for manual review.

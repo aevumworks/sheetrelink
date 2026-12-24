@@ -81,6 +81,8 @@ visual results.
 The optional [explicit PDF label helper](examples/PDF-EXPLICIT-LABELS.md)
 exports conservative literal page-label candidates and abstains on
 reader-generated page numbers; these are manual review clues only.
+The optional [accepted-link label audit](examples/ACCEPTED-LABEL-AUDIT.md)
+flags repeated, inconsistent or incomplete labels even on accepted pairs.
 
 The optional [annotation review experiment](examples/ANNOTATION-REVIEW.md)
 finds candidate locations for simple old text highlights on accepted
