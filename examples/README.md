@@ -284,3 +284,50 @@ equal PDF page ordinals or a metadata lead for checking both drawing
 versions. Missing/ambiguous labels, duplicate identifiers and conflicts
 are preserved rather than force-matched. This is a review-prioritization
 example, not measured human-review time savings.
+
+### Reconcile the written revision notice, not just the page count
+
+A drawing reviewer may need to account for every sheet listed in the
+revision notice even if an automated matcher accepts most of the full
+package. The optional queue produces exactly one row per **listed sheet
+ID** with independently observed before/after PDF page ordinals,
+the visual state, reason and partner, and candidate rank when known.
+It is sorted with visual exceptions and ambiguous/missing identifier
+coverage first. A consistent observed visual/ID link is not a human
+review or approval.
+
+For the Monterey Addendum 2 notice, the actual saved match and label
+observations produced all 57 queue entries:
+
+| Status | Listed sheets |
+| --- | ---: |
+| Accepted, reciprocal visual link and same singly observed ID | 43 |
+| Singly observed ID on both sides but visual exception | 7 |
+| Incomplete or ambiguous identifier evidence on either side | 7 |
+
+The 14 exceptional rows are a review queue, not fourteen missing
+drawings. Seven are visual exceptions (two review, five unpaired)
+and seven are coverage gaps. The 43 other links still require an
+appropriate reviewer. Sheets not in the notice are **not** presumed
+unchanged.
+
+Generate the notice-specific table directly from pinned source PDFs:
+
+```sh
+python -m examples.monterey_revision_replay original.pdf revised.pdf addendum.pdf --revision-queue csv > revision-queue.csv
+```
+
+Or use an already stored visual report and independently supplied
+candidate label arrays (same format as above) plus a JSON array of
+distinct exact sheet IDs copied from the applicable written notice:
+
+```sh
+python -m examples.revision_queue results/pairs.json labels.json listed.json --notice "Addendum 2" --csv > revision-queue.csv
+```
+
+Omit `--csv` for JSON. The notice reference is a user-supplied
+identifier, not an automatically verified contractual decision.
+The queue never changes the visual report or publishes any file.
+Review the output before sharing: page numbers and sheet IDs may
+be private in a customer's project. This is workflow evidence,
+not a construction or engineering determination.

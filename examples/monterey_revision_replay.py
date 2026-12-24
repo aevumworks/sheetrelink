@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 import pypdfium2 as pdfium
 
@@ -101,7 +102,10 @@ def main():
     parser.add_argument("original", type=Path)
     parser.add_argument("revised", type=Path)
     parser.add_argument("addendum", type=Path)
-    parser.add_argument("--review", action="store_true", help="report aggregate manual sheet-ID review leads")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--review", action="store_true", help="report aggregate manual sheet-ID review leads")
+    mode.add_argument("--revision-queue", choices=("json", "csv"),
+                      help="write the notice-specific review queue, including sheet IDs and PDF page ordinals")
     args = parser.parse_args()
     for path, expected in zip((args.original,args.revised,args.addendum), PINS):
         require_pin(path, expected)
@@ -110,6 +114,14 @@ def main():
     old, _ = read_pdf(args.original)
     new, _ = read_pdf(args.revised)
     result = match(old, new)
+    if args.revision_queue:
+        from .revision_queue import queue, write_csv
+        table = queue(result, before, after, sorted(listed), "Monterey County solicitation 10978, Addendum 2")
+        if args.revision_queue == "csv":
+            write_csv(table, sys.stdout)
+        else:
+            print(json.dumps(table, indent=2))
+        return
     summary = summarize(result, before, after, listed)
     if args.review:
         from .sheet_id_review import review
