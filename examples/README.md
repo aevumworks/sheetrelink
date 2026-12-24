@@ -90,3 +90,47 @@ It cannot rule out a transient change reverted during matching.
 The helper is local, does not upload files, and does not include source
 paths in the receipt. This is an optional source example, not a change
 to the installed v0.1.1 CLI.
+
+## Page geometry review: matching identity is not geometric fidelity
+
+A page matcher can be correct about identity even when a page has been
+stretched. For example, we transformed the pinned nine-page LOC public
+scan in [validation.md](../docs/validation.md) using pypdf 6.21.4
+(`page.scale(sx, sy)`), matched it with default thresholds, then
+measured the displayed PDF page dimensions. These are controlled
+changes to one scan, not independent revisions.
+
+| Transform | Correct pairs | Lowest accepted score | Page-shape warnings |
+| --- | ---: | ---: | ---: |
+| Uniform 0.8 × 0.8 | 9/9 | 0.984476 | 0/9 |
+| Horizontal 1.3 × 1 | 9/9 | 0.984478 | 9/9 |
+| Vertical 1 × 0.7 | 9/9 | 0.984177 | 9/9 |
+| Nonuniform 1.75 × 0.8 | 9/9 | 0.814420 | 9/9 |
+| Quarter turns, no scaling | 9/9 | 0.984677 | 0/9 |
+
+To reproduce the stretch, use the pinned source file and pypdf:
+
+```python
+from pypdf import PdfReader, PdfWriter
+
+reader = PdfReader("ma0255data.pdf")
+writer = PdfWriter()
+for page in reader.pages:
+    writer.add_page(page).scale(1.3, 1)
+writer.write("stretched.pdf")
+```
+
+```sh
+python -m sheetrelink match ma0255data.pdf stretched.pdf --out stretched
+python examples/page_geometry_review.py ma0255data.pdf stretched.pdf stretched/pairs.json
+```
+
+This optional read-only helper reports the two displayed-page dimension
+ratios for each accepted pair after its reported quarter-turn. It flags
+a ratio difference above 5% (configurable) as a manual review prompt.
+Uniform resizing is reported but does not trigger that shape warning.
+Crop boxes, margins, paper changes, or an ambiguous orientation can
+also trigger it; unchanged dimensions can conceal stretched content.
+This is neither an engineering scale check nor validation of the
+drawing geometry. It does not relink pages or alter their scores.
+Use exact original files for the report (see the receipt helper above).
