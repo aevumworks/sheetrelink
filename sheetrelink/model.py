@@ -95,12 +95,15 @@ def fit(pages):
 
 
 def score_pairs(old, new, params):
-    """Return the best score and CCW correction of each new page against each old page."""
+    """Score centered old maps against raw new maps, centering in each orientation."""
     reference = describe(old)
     best = np.full((len(old), len(new)), -np.inf)
     angles = np.zeros(best.shape, dtype=int)
     for k in range(4):
-        candidate = describe(np.rot90(new, k, axes=(1, 2)))
+        # Integer centering before rotation can differ by one pixel from
+        # centering after rotation. Align in the orientation being compared.
+        rotated = np.rot90(new, k, axes=(1, 2))
+        candidate = describe(np.stack([center_ink(page) for page in rotated]))
         z = np.full(best.shape, params[-1])
         for w, a, b in zip(params[:-1], reference, candidate):
             z += w * (a @ b.T)
@@ -132,7 +135,7 @@ def match(old, new, min_score=.65, min_gap=.08):
     if not left or not right:
         return result
     refs = np.stack([center_ink(old[i]) for i in left])
-    queries = np.stack([center_ink(new[i]) for i in right])
+    queries = np.stack([new[i] for i in right])
     params = fit(refs)
     result["model"] = dict(weights=dict(zip(CHANNELS, params[:-1].tolist())),
                            intercept=float(params[-1]), training_pairs=min(len(refs), 64) * 16)

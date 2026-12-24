@@ -58,6 +58,25 @@ class MapTests(unittest.TestCase):
         self.assertEqual(r["partner"], 1)
         self.assertEqual(r["candidates"][0]["rotate_after_ccw"], 180)
 
+    def test_exact_rotated_duplicate_is_not_accepted(self):
+        page = np.zeros((SIDE, SIDE), dtype=np.float32)
+        for y, x, h, w, value in (
+            (80, 0, 7, 6, 174), (38, 23, 1, 8, 185),
+            (67, 39, 5, 1, 90), (57, 76, 1, 2, 1), (62, 31, 7, 4, 3),
+        ):
+            page[y:y+h, x:x+w] = value
+        original_score = match([page], [page])["before"][0]["candidates"][0]["score"]
+        for k in (1, 2, 3):
+            rotated = np.rot90(page, -k)
+            solo = match([page], [rotated])["before"][0]["candidates"][0]
+            self.assertEqual(solo["score"], original_score)
+            self.assertEqual(solo["rotate_after_ccw"], 90*k)
+            result = match([page], [page, rotated])
+            self.assertEqual(result["before"][0]["state"], "review")
+            self.assertEqual(result["before"][0]["gap"], 0)
+            self.assertNotIn("partner", result["before"][0])
+            self.assertEqual([r["state"] for r in result["after"]], ["review", "review"])
+
     def test_same_references_learn_same_parameters(self):
         shuffled = match(self.old, self.new[::-1])
         self.assertEqual(self.result["model"], shuffled["model"])

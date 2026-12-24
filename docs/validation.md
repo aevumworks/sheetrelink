@@ -83,3 +83,45 @@ not a statistical guarantee. Do not lower thresholds solely to increase the
 number of automatic pairs. Check unresolved sheets against the originals.
 The observed increase from five to six matches under skew is not evidence
 that skew improves matching in general.
+
+## Fix: center ink after applying each candidate rotation
+
+A later check exposed that integer centering and quarter-turn rotation
+did not commute. On a seeded set of 1,000 synthetic asymmetric ink maps,
+the previous center-then-rotate order disagreed with the reference's
+centered map in 505 cases at 90°, 766 at 180° and 515 at 270°.
+Rotating first and then centering in the candidate orientation gave exact
+map equality in all 4,000 comparisons (including 0°). This is an invariant
+for exact raw-map rotations, not for separately rasterized pages.
+
+This can matter for duplicate detection: one synthetic asymmetric map
+and its exact rotated copy previously scored 0.928570 and 0.814129
+against the same source. The 0.114442 gap was enough to accept one
+of the otherwise indistinguishable copies. The corrected order ties
+both scores and sends both candidates to review.
+
+A separate replay treats each of the nine LOC scan's raw ink maps as an
+original, and compares it with two candidates: itself and the same map
+quarter-turned by 90°, 180° or 270°. That gives 27 cases, without
+re-rasterizing the PDF or creating independent drawings.
+
+```sh
+python -m examples.rotation_center_replay ma0255data.pdf
+```
+
+| Exact-map duplicate replay | Unequal candidate scores | Incorrectly accepted a duplicate | Review |
+| --- | ---: | ---: | ---: |
+| Previous center-then-rotate (`ec9a290`) | 14/27 | 2/27 | 25/27 |
+| Rotate then center | 0/27 | 0/27 | 27/27 |
+
+The standard synthetic stress set still matched 34/34 unique retained
+sheets with correct rotations and no wrong or ambiguous accepted pairs.
+The three re-rasterized LOC runs above kept their 8/5/6 correct-pair
+counts and zero wrong automatic pairs (one unresolved status changed from
+review to unpaired). A second controlled re-rasterization replay of eight
+[FP-24 FHWA section 157](https://highways.dot.gov/federal-lands/std-drawings/Std157.pdf)
+pages (same 150/72 DPI transformations; order 8,3,5,1,7,4,2,6)
+produced no automatic pairs in any of the three conditions before or after.
+That negative holdout emphasizes that this is a targeted duplicate safety
+correction, not a general recall improvement on repeated templates.
+No thresholds were changed.
