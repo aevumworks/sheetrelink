@@ -76,6 +76,10 @@ The experimental [title review helper](examples/README.md) reads your page
 metadata and the existing report. It never accepts a match or changes the
 visual results.
 
+The optional [explicit PDF label helper](examples/PDF-EXPLICIT-LABELS.md)
+exports conservative literal page-label candidates and abstains on
+reader-generated page numbers; these are manual review clues only.
+
 The optional [annotation review experiment](examples/ANNOTATION-REVIEW.md)
 finds candidate locations for simple old text highlights on accepted
 matching pages. It produces a read-only review queue, not migrated comments.
