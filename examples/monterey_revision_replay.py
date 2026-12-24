@@ -101,6 +101,7 @@ def main():
     parser.add_argument("original", type=Path)
     parser.add_argument("revised", type=Path)
     parser.add_argument("addendum", type=Path)
+    parser.add_argument("--review", action="store_true", help="report aggregate manual sheet-ID review leads")
     args = parser.parse_args()
     for path, expected in zip((args.original,args.revised,args.addendum), PINS):
         require_pin(path, expected)
@@ -108,7 +109,18 @@ def main():
     before, after = title_candidates(args.original), title_candidates(args.revised)
     old, _ = read_pdf(args.original)
     new, _ = read_pdf(args.revised)
-    print(json.dumps(summarize(match(old, new), before, after, listed), indent=2, sort_keys=True))
+    result = match(old, new)
+    summary = summarize(result, before, after, listed)
+    if args.review:
+        from .sheet_id_review import review
+        leads = review(result, before, after)
+        summary["manual_review"] = {
+            **leads["summary"],
+            "leads_with_incomplete_metadata": sum(
+                r["single_observed_review_lead"] and r["metadata_status"] == "incomplete_metadata"
+                for r in leads["suggestions"]),
+        }
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

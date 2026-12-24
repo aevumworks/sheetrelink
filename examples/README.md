@@ -237,3 +237,50 @@ review; this is a missed-link limitation, not evidence of drawing
 removal. The script only checks matching identity, not what changed
 within each drawing, engineering compliance, construction approval,
 or survey accuracy.
+
+### Prioritize the real replay's unresolved sheets without accepting false matches
+
+The independent candidate sheet numbers can narrow a human's review queue.
+In this study, 20 before pages were unresolved by the visual matcher. The
+new sidecar reuses the manual metadata decision rules, including the
+incomplete-coverage guard. It does not lower the match threshold, pair
+a sheet automatically or overwrite any report.
+
+For your own matching report and independently supplied sheet numbers,
+use a JSON object of two page-ordered label arrays (one entry per page,
+`null` for unknown, exact case-sensitive strings otherwise):
+
+```json
+{"before":["A001",null,"A003"],"after":["A003","A001",null]}
+```
+
+```sh
+python -m examples.sheet_id_review results/pairs.json labels.json
+```
+
+For the pinned public dataset, get aggregate results from the same
+replay by adding `--review`:
+
+```sh
+python -m examples.monterey_revision_replay original.pdf revised.pdf addendum.pdf --review
+```
+
+The actual review of the first run's stored match results and independent
+candidate labels found:
+
+| Outcome across the 20 unresolved drawings | Count |
+| --- | ---: |
+| One observed non-conflicting sheet-ID candidate | 15 |
+| No such single observed lead | 5 |
+| Lead is the first reported visual candidate | 12 |
+| Lead is the second reported visual candidate | 2 |
+| Lead outside both reported visual candidates | 1 |
+
+All 15 leads remain explicitly **incomplete_metadata** because some
+nonblank pages in the drawings lack comparable labels. The candidate
+can be useful to a reviewer, but it is not globally proven unique.
+No lead collides with a previously paired page. Do not substitute
+equal PDF page ordinals or a metadata lead for checking both drawing
+versions. Missing/ambiguous labels, duplicate identifiers and conflicts
+are preserved rather than force-matched. This is a review-prioritization
+example, not measured human-review time savings.
