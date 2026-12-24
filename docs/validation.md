@@ -125,3 +125,16 @@ produced no automatic pairs in any of the three conditions before or after.
 That negative holdout emphasizes that this is a targeted duplicate safety
 correction, not a general recall improvement on repeated templates.
 No thresholds were changed.
+
+## Minimum supported Python installation
+
+A fresh Linux x86-64 **CPython 3.10.22** virtual environment installed the
+current source (commit `0897c0f`) and optional `pypdf==6.21.4`.
+The resolver selected NumPy 2.2.6, SciPy 1.15.3, Pillow 12.3.0,
+pypdfium2 5.16.0 and ReportLab 5.1.0. The dependency check passed.
+The installed console command ran outside the checkout and reproduced
+the fictional demo's 3 accepted pairs in both directions. All 62 local
+tests passed, with the optional PDF review dependency present.
+This is a Linux minimum-version compatibility check, not evidence of
+Windows/macOS execution. The source workflow requests additional CI
+coverage; that is separate from this observed result.

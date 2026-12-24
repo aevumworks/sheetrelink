@@ -1,0 +1,28 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install . pypdf==6.21.4
+      - run: python -m pip check
+      - run: python -m unittest discover -s tests -v
+      - name: Exercise installed console command outside checkout
+        run: python -c "import os, sys, tempfile, subprocess; d=tempfile.TemporaryDirectory(); os.chdir(d.name); subprocess.run([sys.executable, '-I', '-m', 'sheetrelink', 'demo', '--out', 'demo'], check=True); os.chdir(tempfile.gettempdir()); d.cleanup()"
