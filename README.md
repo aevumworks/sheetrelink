@@ -41,6 +41,14 @@ Choose a new or empty output directory. The inputs stay unchanged. Once dependen
 - **pairs.csv** contains a row for each page in both directions. To get one row per accepted pair, filter to `source=before` and `status=paired`. Use `partner` for downstream comparisons. `best_candidate` may be rejected.
 - **pairs.json** records top candidates, both margins, decision reasons, thresholds and the learned weights. Page numbers start at 1. `rotate_after_ccw` always applies to the newer page.
 
+## Optional: title metadata to help manual review
+
+When two sheets look nearly identical or were substantially redesigned, an
+independently checked title and unit system can help narrow the candidates.
+The experimental [title review helper](examples/README.md) reads your page
+metadata and the existing report. It never accepts a match or changes the
+visual results.
+
 ## How a page earns a match
 
 1. Render each page in grayscale. Center the middle 99% of ink mass on a 96 × 96 map and reduce the influence of the outer frame.
