@@ -102,10 +102,15 @@ Designed for light-background drawing sets with roughly consistent scales and ma
 
 ## Development
 
+From the current source checkout, install the core and the optional PDF review dependency before running the full test suite:
+
 ```sh
+python -m pip install . pypdf==6.21.4
 python -m unittest discover -s tests -v
 python bench.py
 ```
+
+Without `pypdf`, the annotation, explicit-label and declared-paper-size tests can be skipped even when the suite reports success. The regular core installation deliberately does not require `pypdf`. These review helpers remain source-tree examples, not installed commands.
 
 The [validation notes](docs/validation.md) separate the synthetic stress run from a public archive replay. To report a problem, include the thresholds, page numbers and a minimal example you are allowed to share. Please keep confidential drawings out of public issues.
 
