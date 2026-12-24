@@ -62,3 +62,27 @@ quote, unmatched sheet, duplicate sheet). The additional note is marked
 unsupported. These are chosen synthetic cases, not estimated field
 accuracy. Tests also reject a changed PDF after receipt creation,
 unsupported geometry and a nonreciprocal page link.
+
+## Independently provided text-heavy fixture (negative control)
+
+We also ran the unchanged default SheetRelink and this review CLI on the
+[public synthetic 10→12 page example supplied by the PdfCraft issue reporter](https://github.com/storytold/pdfcraft/issues/1599#issuecomment-6133008176).
+The ZIP SHA-256 was `3035be9370aaf6ea2d1599a0d5304162986deca0b5d5b3ac0a4cb5b3848f293a`.
+No fixture documents are redistributed here. Both input hashes matched
+after the check.
+
+- The visual matcher accepted **0 of 10** old pages; all scores were below
+  the default threshold. All five highlights were consequently marked
+  `page_not_paired`. No candidate was proposed or migrated.
+- As a separate diagnostic, exact whitespace-normalized extracted page text
+  with Python's sequence-similarity score ranked the reported counterpart
+  first in all 10 cases. That diagnostic is not part of this tool.
+- Even with the stated page correspondence, the strict quote lookup was
+  unsuitable: three extracted highlight quotes included outer whitespace
+  and two had no exact whole-word occurrence on their own source page.
+  No quote or geometry was modified to force a result.
+
+This is an independent example where the drawing-oriented visual method
+and simple highlight restrictions do **not** solve the annotation task.
+Text-heavy document migration is outside the supported scope; do not
+lower thresholds to treat these results as successful migration.
