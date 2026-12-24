@@ -41,3 +41,45 @@ Run `python -m sheetrelink match ma0255data.pdf turned.pdf --out replay`. The ob
 The development trial exposed a sensitivity to translation. With an artificial one-pixel shift on the 96 × 96 maps, only 16 of 30 known links survived the thresholds. Centering the ink before feature extraction recovered those 30 links. That trial informed development and is separate from the stress set.
 
 The small classifier learns within each job. Its synthetic training edits cover modest changes. Repeated templates can dominate the visual descriptors, and different old pages may actually be near-identical negatives. Review possible missed links as well as automatic links. Never use a score as construction approval.
+
+## Later stress replay: the same scan, re-rasterized and recompressed
+
+Separate from the v0.1.0 Windows results, we tested the pinned nine-page
+LOC scan above on Linux with Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0,
+Pillow 13.0.0, pypdfium2 5.13.0 and ReportLab 4.4.10. The source bytes
+matched the recorded SHA-256. Run from the source root:
+
+```sh
+python examples/rescan_replay.py ma0255data.pdf --out rescan
+```
+
+This creates three new image-only PDFs from the same source, reorders pages
+using the fixed order above, applies quarter-turns, and runs the unchanged
+matcher at its default thresholds. It writes normal pair reports and a
+`summary.json` comparing accepted pairs against the known transformation.
+It refuses an unexpected source hash or nonempty output directory.
+No PDF bytes are bundled.
+
+| Transformation | Correct automatic pairs | Wrong automatic pairs | Unresolved old pages | Correct quarter-turns among accepted correct pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 150 DPI, grayscale JPEG quality 70 | 8/9 | 0 | 1 | 8/8 |
+| 72 DPI, JPEG quality 35, asymmetric edge crop | 5/9 | 0 | 4 | 5/5 |
+| Same low-resolution crop with +1.5° skew before quarter-turn | 6/9 | 0 | 3 | 6/6 |
+
+The asymmetric crop removes 1% left, 2% top, 3% right and 1% bottom,
+rounded to whole pixels. The JPEG quality values are Pillow encoder
+settings, not measured scanner quality. As in the original replay, this
+is a controlled alteration of the same nine pages rather than independent
+drawing revisions. The conditions change more than one variable at once;
+the results do not isolate the effect of DPI, crop or compression.
+The quarter-turn check excludes the 1.5° skew (the matcher does not deskew).
+
+Even the higher-resolution transform left original page 9 unresolved,
+despite its true partner ranking first (score 0.545206, below 0.65).
+The low-resolution crop also left page 7 unresolved with the wrong page
+ranking first. The conservative thresholds prevented incorrect automatic
+links in these runs, but zero wrong links on these three transformations is
+not a statistical guarantee. Do not lower thresholds solely to increase the
+number of automatic pairs. Check unresolved sheets against the originals.
+The observed increase from five to six matches under skew is not evidence
+that skew improves matching in general.
