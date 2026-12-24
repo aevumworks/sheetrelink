@@ -91,3 +91,7 @@ Exit 1 means the overlay packet is incomplete or has no accepted pairs.
 Exit 2 means invalid inputs or a failed run; a partially written directory
 may remain without a final packet. All packets require manual review.
 No output is uploaded; use approved local documents and keep them stable.
+
+For an independently labeled CAD-to-PDF teaching exercise with a known
+four-entity valve addition, see [the VJMAP replay](VJMAP-VALVE-REPLAY.md).
+It validates local pixel location, not automatic entity or region detection.

@@ -1,0 +1,36 @@
+{
+  "unchanged_modelspace_signatures": 28,
+  "removed_modelspace_signatures": 0,
+  "added_modelspace_signatures": 4,
+  "added_entity_bound_observations": [
+    {
+      "type": "LWPOLYLINE",
+      "layer": "REVISION",
+      "new_ink_inside_expanded_bounds": 1054
+    },
+    {
+      "type": "LWPOLYLINE",
+      "layer": "REVISION",
+      "new_ink_inside_expanded_bounds": 517
+    },
+    {
+      "type": "CIRCLE",
+      "layer": "REVISION",
+      "new_ink_inside_expanded_bounds": 1136
+    },
+    {
+      "type": "TEXT",
+      "layer": "LABEL",
+      "new_ink_inside_expanded_bounds": 166
+    }
+  ],
+  "overlay_size": [
+    1200,
+    624
+  ],
+  "new_ink": 1605,
+  "old_only_ink": 0,
+  "new_ink_outside_union_of_expanded_bounds": 0,
+  "packet_artifacts_verified": 7,
+  "scope": "overlapping bounds are not entity attribution; no vendor software test"
+}
