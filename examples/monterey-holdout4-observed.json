@@ -1,0 +1,86 @@
+{
+  "controlled_permutation": {
+    "accepted_not_independently_labeled": 11,
+    "accepted_physical_links_unchanged": 97,
+    "accepted_same_candidate_id": 86,
+    "accepted_same_ordinal": 0,
+    "accepted_with_unique_candidate_ids_both_ends": 86,
+    "before_states": {
+      "paired": 97,
+      "review": 14
+    },
+    "common_comparable_positions_visual": {
+      "not_accepted": 4,
+      "same_id": 77
+    },
+    "listed_and_uniquely_labeled": {
+      "candidate_sheet_ids": 6,
+      "paired_same_candidate_id": 5,
+      "states": {
+        "paired": 5,
+        "review": 1
+      }
+    },
+    "listed_revision_ids": 6,
+    "not_listed_and_uniquely_labeled": {
+      "candidate_sheet_ids": 90,
+      "paired_same_candidate_id": 81,
+      "states": {
+        "paired": 81,
+        "review": 9
+      }
+    },
+    "ordinal_baseline_mismatched_id_on_comparable_positions": 81,
+    "ordinal_baseline_same_id_on_comparable_positions": 0,
+    "ordinal_baseline_unjudged_positions": 30,
+    "pages": {
+      "after": 111,
+      "before": 111
+    },
+    "title_candidates": {
+      "after_nonempty": 98,
+      "before_nonempty": 98,
+      "unique_ids_in_both": 96
+    }
+  },
+  "natural_holdout": {
+    "accepted_not_independently_labeled": 11,
+    "accepted_same_candidate_id": 86,
+    "accepted_same_ordinal": 97,
+    "accepted_with_unique_candidate_ids_both_ends": 86,
+    "before_states": {
+      "paired": 97,
+      "review": 14
+    },
+    "listed_and_uniquely_labeled": {
+      "candidate_sheet_ids": 6,
+      "paired_same_candidate_id": 5,
+      "states": {
+        "paired": 5,
+        "review": 1
+      }
+    },
+    "listed_revision_ids": 6,
+    "not_listed_and_uniquely_labeled": {
+      "candidate_sheet_ids": 90,
+      "paired_same_candidate_id": 81,
+      "states": {
+        "paired": 81,
+        "review": 9
+      }
+    },
+    "notice_queue_counts": {
+      "consistent_observed_link": 5,
+      "visual_exception": 1
+    },
+    "pages": {
+      "after": 111,
+      "before": 111
+    },
+    "title_candidates": {
+      "after_nonempty": 98,
+      "before_nonempty": 98,
+      "unique_ids_in_both": 96
+    }
+  }
+}

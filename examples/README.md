@@ -331,3 +331,64 @@ The queue never changes the visual report or publishes any file.
 Review the output before sharing: page numbers and sheet IDs may
 be private in a customer's project. This is workflow evidence,
 not a construction or engineering determination.
+
+## Holdout: a later 111-page published drawing set and a controlled reordering
+
+After fixing the matching thresholds and statement of the title-region
+method on Addendum 2, we downloaded a later, separately issued
+111-page Addendum 4 drawing set from the same [official document
+listing](https://apps.countyofmonterey.gov/solicitationportal/Home/ViewRFPDoc/?Rfpid=bad480e4-0a7c-4e7d-8510-1ceed169c449).
+Its written Addendum 4 specifies six revised sheet IDs in three
+groups. This is a same-publisher holdout, not an independent
+publisher test. It does not establish what changed between each
+intervening notice or contractual document precedence.
+
+Save the Addendum 2 drawing file from the earlier replay (same pin)
+and the two later attachments:
+
+| Listing attachment | Local name | SHA-256 |
+| --- | --- | --- |
+| EGL Addendum 4 drawing set | revised4.pdf | 7655ba365f4fa1a5795b706f933edb02f06198e456a0b3f45b7f8625a970b5fc |
+| EGL Addendum #4 | addendum4.pdf | 9981ee89afba761d955b707105edd2de228a0d645815ac64a1056e35862518f4 |
+
+```sh
+python -m examples.monterey_holdout4 revised.pdf revised4.pdf addendum4.pdf | diff -u examples/monterey-holdout4-observed.json -
+```
+
+The actual frozen-method run used the earlier Addendum 2 title labels,
+the same extraction method on Addendum 4, and default visual matching
+on both 111-page raster arrays (no threshold tuning). Results:
+
+| Evidence | Natural Addendum 2 → 4 |
+| --- | ---: |
+| Paired / review / unpaired | 97 / 14 / 0 |
+| Accepted with comparable unique extracted IDs | 86 |
+| Of the 86, same candidate ID | 86 |
+| Accepted without comparable IDs | 11 |
+| Unique shared title ID candidates | 96 |
+| Six revisions listed in the later notice | 5 consistent observed links, 1 visual exception |
+
+All 97 automatic links originally had the same page ordinal. Thus we
+also ran a **controlled permutation of the real raster maps**:
+the first 17 revised pages were moved to the end, without rewriting
+or re-rendering either PDF or changing the old maps. The actual matching
+run preserved all 97 physical accepted links, including 86 with
+agreeing unique candidate IDs. The unpaired or review status was never
+promoted just because of the permutation. It is not evidence that
+the publisher actually rearranged its drawings.
+
+For a direct comparison, restrict to the 81 old-page positions where
+both the ordinal baseline and the permuted revised page at that ordinal
+have comparable unique candidate IDs. On that same subset:
+
+| Method | Matching candidate ID | Contradiction | Abstain |
+| --- | ---: | ---: | ---: |
+| Pair same ordinal | 0 | 81 | 0 |
+| Visual matcher | 77 | 0 | 4 |
+
+The other 30 positions are unjudged for this ordinal control, and 11
+automatic links lack independent comparable IDs across the full set.
+The common-subset visual count is derived from the confirmed physical
+link equivalence of the real permuted run. This is a controlled order
+stress test, not a production accuracy estimate. The public results
+contain aggregate metadata only, not the drawings or signed download URLs.
