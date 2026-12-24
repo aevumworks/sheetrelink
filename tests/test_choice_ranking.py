@@ -1,5 +1,10 @@
+from contextlib import redirect_stdout
+import io
 from itertools import product
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -33,3 +38,25 @@ class ChoiceRankingTests(unittest.TestCase):
         self.compare(matrix.T)
         self.compare(np.array([[1, 1, 2], [0, 0, 0]]))
         self.compare(np.array([[np.nan, 1., np.inf], [-np.inf, -np.inf, 0.]]))
+
+
+    def test_actual_pdf_report_bytes(self):
+        from sheetrelink import model
+        from sheetrelink.__main__ import main
+        from sheetrelink.demo import AFTER, BEFORE, write_set
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            before, after = folder / "before.pdf", folder / "after.pdf"
+            write_set(before, BEFORE)
+            write_set(after, AFTER, revision=True, rotations={0: -90})
+            args = ["match", str(before), str(after), "--out"]
+            old, new = folder / "old", folder / "new"
+            with redirect_stdout(io.StringIO()):
+                with patch.object(model, "_choices", reference):
+                    main(args + [str(old)])
+                main(args + [str(new)])
+            for filename in ("pairs.json", "pairs.csv", "review.pdf"):
+                with self.subTest(artifact=filename):
+                    self.assertEqual((old / filename).read_bytes(),
+                                     (new / filename).read_bytes())
