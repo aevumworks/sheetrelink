@@ -58,6 +58,8 @@ contains the core matcher, not these later examples.
 [Reproduce the field-data experiments](examples/README.md#field-data-replay-separately-issued-original-and-revised-drawing-sets)
 · [Holdout and reorder results](examples/README.md#holdout-a-later-111-page-published-drawing-set-and-a-controlled-reordering).
 
+A [separate City of Sparks replay](examples/SPARKS-REVISION-REPLAY.md) uses two 17-page publicly issued versions from another publisher. All 17 accepted physical links survive a controlled reorder; seven comparable literal labels agree, while ten links remain independently unverified.
+
 ## Match your own drawings
 
 ```sh
