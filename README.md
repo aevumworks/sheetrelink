@@ -117,7 +117,7 @@ The [stable top-two selection check](examples/TOP-TWO-RANKING.md) measures the r
 
 ## Limits
 
-Designed for light-background drawing sets with roughly consistent scales and margins. Repeated floor plates, faint scans, dominant title blocks, skew, substantial cropping and major redesigns can cause misses or false links. The model assumes most distinct old sheets are useful negative examples. Compare costs grow with the product of the two page counts. Start with a small set and verify proposed links before making decisions. SheetRelink maps pages and leaves change detection to your existing diff tool. A separate [synthetic pixel-registration replay](examples/PIXEL-REGISTRATION-REPLAY.md) illustrates why a small translation must be controlled before comparing rendered changes; it does not perform production change detection.
+Designed for light-background drawing sets with roughly consistent scales and margins. Repeated floor plates, faint scans, dominant title blocks, skew, substantial cropping and major redesigns can cause misses or false links. The model assumes most distinct old sheets are useful negative examples. Compare costs grow with the product of the two page counts. Start with a small set and verify proposed links before making decisions. SheetRelink maps pages and leaves change detection to your existing diff tool. A separate [synthetic pixel-registration replay](examples/PIXEL-REGISTRATION-REPLAY.md) illustrates why a small translation must be controlled before comparing rendered changes; it does not perform production change detection. A separate [receipted pair overlay pilot](examples/PAIR-PIXEL-OVERLAY.md) supports manual inspection of one accepted pair, with explicit translation and unexamined borders.
 
 ## Development
 
