@@ -91,7 +91,10 @@ def _review(result, old, new, path):
                 text(543, top - 79, f"After rotation: {angle} deg CCW", 10, gray)
         box(28, 69, 704, 1, "#D5E0E2")
         text(30, 46, "Only Paired rows link sheets. Scores rank candidates and do not measure accuracy.", 11, ink)
-        text(30, 26, "Unresolved after pages follow the before set. Verify all links against the original PDFs.", 10, gray)
+        footer = ("PDF annotations excluded in thumbnails. Verify links against original PDFs."
+                  if result.get("render_options", {}).get("draw_annots") is False
+                  else "Unresolved after pages follow the before set. Verify all links against the original PDFs.")
+        text(30, 26, footer, 10, gray)
         text(675, 29, f"{p + 1} / {total}", 12, ink, True)
         c.showPage()
     c.save()

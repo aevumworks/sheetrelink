@@ -70,6 +70,21 @@ Choose a new or empty output directory. The inputs stay unchanged. Once dependen
 - **pairs.csv** contains a row for each page in both directions. To get one row per accepted pair, filter to `source=before` and `status=paired`. Use `partner` for downstream comparisons. `best_candidate` may be rejected.
 - **pairs.json** records top candidates, both margins, decision reasons, thresholds and the learned weights. Page numbers start at 1. `rotate_after_ccw` always applies to the newer page.
 
+### Ignore PDF annotations when they are not drawing identity
+
+For PDF drawings whose comments or review marks are separate annotations,
+try `--ignore-pdf-annotations` on a new output directory. PDFium excludes
+annotations from both the matching input and review thumbnails. The report
+records the render option and marks the thumbnails accordingly. By default
+annotations remain enabled. Flattened marks baked into page content are not
+removed, and this is not a general layer or form-content filter.
+
+In a synthetic two-page experiment with duplicate underlying drawings,
+large separate red rectangle annotations made two unique automatic links
+possible with default rendering. With annotations disabled both links
+correctly remained ambiguous. This is a deliberately strong control, not
+an estimate of error rates on field drawings. Verify against original PDFs.
+
 ## Optional: title metadata to help manual review
 
 When two sheets look nearly identical or were substantially redesigned, an

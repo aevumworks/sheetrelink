@@ -7,14 +7,14 @@ from PIL import Image
 from .model import SIDE
 
 
-def read_pdf(path):
+def read_pdf(path, *, draw_annots=True):
     maps, previews = [], []
     with pdfium.PdfDocument(path) as doc:
         for i in range(len(doc)):
             page = doc[i]
             try:
                 scale = 960 / max(page.get_size())
-                bitmap = page.render(scale=scale, grayscale=True)
+                bitmap = page.render(scale=scale, grayscale=True, draw_annots=draw_annots)
                 try:
                     image = bitmap.to_pil().convert("L")
                 finally:
