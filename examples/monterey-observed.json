@@ -1,0 +1,38 @@
+{
+  "accepted_not_independently_labeled": 10,
+  "accepted_same_candidate_id": 81,
+  "accepted_same_ordinal": 91,
+  "accepted_with_unique_candidate_ids_both_ends": 81,
+  "before_states": {
+    "paired": 91,
+    "review": 15,
+    "unpaired": 5
+  },
+  "listed_and_uniquely_labeled": {
+    "candidate_sheet_ids": 50,
+    "paired_same_candidate_id": 43,
+    "states": {
+      "paired": 43,
+      "review": 2,
+      "unpaired": 5
+    }
+  },
+  "listed_revision_ids": 57,
+  "not_listed_and_uniquely_labeled": {
+    "candidate_sheet_ids": 46,
+    "paired_same_candidate_id": 38,
+    "states": {
+      "paired": 38,
+      "review": 8
+    }
+  },
+  "pages": {
+    "after": 111,
+    "before": 111
+  },
+  "title_candidates": {
+    "after_nonempty": 98,
+    "before_nonempty": 98,
+    "unique_ids_in_both": 96
+  }
+}

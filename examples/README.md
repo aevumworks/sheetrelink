@@ -177,3 +177,63 @@ approve the full-folder manifest independently, then send the
 manifest through a trusted channel. Both checks are read-only at
 verification. Use fresh output folders and inspect the result before
 releasing any drawing package.
+
+## Field-data replay: separately issued original and revised drawing sets
+
+Unlike the earlier synthetic and re-rasterized controls, this experiment
+uses two separately published sets from the [Monterey County public
+procurement document list](https://apps.countyofmonterey.gov/solicitationportal/Home/ViewRFPDoc/?Rfpid=bad480e4-0a7c-4e7d-8510-1ceed169c449).
+The original and Addendum 2 drawing attachments each contain 111 pages.
+The addendum's written list explicitly identifies 57 revised sheets.
+No plan images, content, signatures, or time-limited download URLs
+are redistributed here.
+
+Download the three attachments through their official document listing
+and save them under the following local names. The replay verifies the
+exact snapshot bytes:
+
+| Listing attachment | Local name | SHA-256 |
+| --- | --- | --- |
+| Approved Plans and Specifications | original.pdf | aa5f4077a9c49e9aca0069f8e5be1a8841baadf9a0935d9f9c91eadf177c8375 |
+| EGL Addendum 2 drawing set | revised.pdf | f26151030b8cd848fa83a59cb4d99c834d9d9dc6000c1ffd340c816dbb215fde |
+| EGL Addendum #2 | addendum.pdf | b7aed4887b9899356bfa9d2b6fcfce15dcaba28f8ab6a96a419d233f69906c75 |
+
+```sh
+python -m examples.monterey_revision_replay original.pdf revised.pdf addendum.pdf | diff -u examples/monterey-observed.json -
+```
+
+Requires SheetRelink's usual dependencies and Poppler's `pdftotext`.
+The two input drawing files are about 65 MB and 131 MB. Run locally;
+the script prints only aggregate evidence. It applies the unchanged
+matcher at default thresholds. Separately, it extracts candidate sheet
+identifiers from the displayed title corner using page rotation,
+retaining only single-token regions and excluding duplicate identifiers
+from comparisons. This is a fixed-layout, publisher-specific check
+against independently obtained text, **not** a manually annotated
+ground-truth dataset or a general title-block recognizer.
+
+Observed on Linux, NumPy 2.3.5 / SciPy 1.17.0:
+
+| Metric | Count |
+| --- | ---: |
+| Before pages paired / review / unpaired | 91 / 15 / 5 |
+| Accepted matches at the same page ordinal | 91 |
+| Unique candidate sheet IDs present in both sets | 96 |
+| Accepted matches with unique candidate IDs at both ends | 81 |
+| Of these, identical candidate ID | 81 |
+| Accepted matches without comparable independent candidate IDs | 10 |
+| Listed revisions among the 96 uniquely labeled sheets | 50 |
+| Listed revisions with matching accepted candidate ID | 43/50 |
+| Not listed as revisions, with matching accepted candidate ID | 38/46 |
+
+Fifteen pages in each set lack a comparable unique identifier (13
+regions returned zero or multiple candidates, two pages shared a
+duplicate). Thus zero disagreement among 81 checked accepted pairs
+is **not** proof that every accepted pair is correct. All 91 accepted
+pairs also have the same ordinal, so this study does not establish
+an advantage over ordinal matching on these two same-order sets.
+Five listed revisions in the labeled subset were unpaired and two
+review; this is a missed-link limitation, not evidence of drawing
+removal. The script only checks matching identity, not what changed
+within each drawing, engineering compliance, construction approval,
+or survey accuracy.
