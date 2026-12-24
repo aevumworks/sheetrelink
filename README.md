@@ -29,6 +29,33 @@ Open `demo/review.pdf`. Look at row 5 first. Both proposed pages score about **0
 | 6 | — | Blank |
 | — | 2, 7 | One new drawing and a blank page |
 
+## Validation on separately published revisions
+
+The current source includes a reproducible study of three separately issued
+111-page public drawing sets from one county procurement. It uses the
+unchanged default matcher and independent, publisher-specific candidate
+sheet-ID extraction. No drawings are bundled.
+
+| Comparison | Automatic pairs | Review / unpaired | Accepted pairs with a comparable matching sheet ID |
+| --- | ---: | ---: | ---: |
+| Original → Addendum 2 | 91/111 | 15 / 5 | 81/81 checked |
+| Addendum 2 → Addendum 4 (frozen-method holdout) | 97/111 | 14 / 0 | 86/86 checked |
+
+Ten and eleven accepted pairs, respectively, lack independently comparable
+IDs. Both naturally issued revisions retain the same page order. In a
+**controlled 17-position permutation of the latter revision's raster
+maps**, all 97 accepted physical links remained the same. On the common
+81 positions with comparable candidate IDs, the visual matcher returned
+77 matching IDs and abstained four times; equal-ordinal matching returned
+81 nonmatching IDs.
+
+This is a same-publisher holdout and a controlled order test, not a
+field-wide accuracy estimate or proof of every pair. The review and
+delivery examples are available in the source tree; the v0.1.1 release
+contains the core matcher, not these later examples.
+[Reproduce the field-data experiments](examples/README.md#field-data-replay-separately-issued-original-and-revised-drawing-sets)
+· [Holdout and reorder results](examples/README.md#holdout-a-later-111-page-published-drawing-set-and-a-controlled-reordering).
+
 ## Match your own drawings
 
 ```sh
