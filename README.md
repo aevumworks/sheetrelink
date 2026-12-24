@@ -87,6 +87,8 @@ possible with default rendering. With annotations disabled both links
 correctly remained ambiguous. This is a deliberately strong control, not
 an estimate of error rates on field drawings. Verify against original PDFs.
 
+For a small project (up to 32 pages per edition), the [one-command revision review packet](examples/PAIR-PIXEL-OVERLAY.md#one-command-for-a-bounded-revision-review-packet) is a source-only pilot that combines matching receipts, unshifted overlay previews, a review PDF and an explicit unresolved-page inventory. It is not design-change approval.
+
 ## Optional: title metadata to help manual review
 
 When two sheets look nearly identical or were substantially redesigned, an

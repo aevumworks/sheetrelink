@@ -69,3 +69,25 @@ legend per pair. It excludes unexamined borders from the denominator.
 This is an ordering for inspection, not a severity ranking; the report
 does not establish that every required pair was supplied, authenticate
 the inputs or validate geometry. Keep the PDF private for private drawings.
+
+## One command for a bounded revision review packet
+
+```sh
+python examples/revision_review_packet.py old.pdf revised.pdf --out review-packet
+```
+
+The optional source-only pilot accepts 1–32 pages per edition and creates
+a new directory: the mapping PDF/CSV/JSON and input receipt, unshifted
+overlay PNG/JSON for each accepted pair that can be rendered, the combined
+overlay review PDF when available, and a final `packet.json` inventory
+with SHA-256 digests of its listed artifacts. It lists every unresolved
+old/new page and every refused accepted overlay. It never applies a
+suggested translation or treats an unresolved page as unchanged.
+Use `--ignore-pdf-annotations` if separate annotations should be excluded.
+
+Exit 0 means all accepted overlay outputs were produced and at least one
+exists, not that all pages matched or that design changes were approved.
+Exit 1 means the overlay packet is incomplete or has no accepted pairs.
+Exit 2 means invalid inputs or a failed run; a partially written directory
+may remain without a final packet. All packets require manual review.
+No output is uploaded; use approved local documents and keep them stable.
