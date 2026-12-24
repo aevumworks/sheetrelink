@@ -45,11 +45,24 @@ def center_ink(page):
     return _shift(page, *offsets)
 
 
+def _training_features(sample, anchor_indices, examples):
+    """Reuse each anchor descriptor and bound temporary descriptor batches."""
+    reference = describe(sample)
+    indices = np.asarray(anchor_indices)
+    features = np.empty((len(examples), len(CHANNELS)), dtype=float)
+    for start in range(0, len(examples), 64):
+        stop = min(start + 64, len(examples))
+        candidate = describe(np.stack(examples[start:stop]))
+        for col, (u, v) in enumerate(zip(reference, candidate)):
+            features[start:stop, col] = (u[indices[start:stop]] * v).sum(1)
+    return features
+
+
 def fit(pages):
     """Build balanced positive and negative pairs using only the old pages."""
     rng = np.random.default_rng(713)
     sample = pages[np.linspace(0, len(pages) - 1, min(len(pages), 64), dtype=int)]
-    anchors, examples, labels = [], [], []
+    anchor_indices, examples, labels = [], [], []
     for i, page in enumerate(sample):
         for trial in range(8):
             dx, dy = (0, 0) if trial < 4 else rng.integers(-1, 2, 2)
@@ -66,12 +79,11 @@ def fit(pages):
                 cells = edited.reshape(3, 32, 3, 32).transpose(0, 2, 1, 3)
                 cells = cells.reshape(9, 32, 32)[rng.permutation(9)]
                 other = cells.reshape(3, 3, 32, 32).transpose(0, 2, 1, 3).reshape(page.shape)
-            anchors.extend((page, page))
+            anchor_indices.extend((i, i))
             examples.extend((edited, other))
             labels.extend((1, 0))
 
-    a, b = describe(np.stack(anchors)), describe(np.stack(examples))
-    features = np.column_stack([(u * v).sum(1) for u, v in zip(a, b)]).astype(float)
+    features = _training_features(sample, anchor_indices, examples)
     target = np.array(labels)
     center = features.mean(axis=0)
     scale = np.maximum(features.std(axis=0), .05)

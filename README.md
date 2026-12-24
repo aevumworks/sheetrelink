@@ -94,7 +94,7 @@ matching pages. It produces a read-only review queue, not migrated comments.
 2. Sample up to 64 nonblank old sheets. Make positive training pairs with small shifts, partial erasures and blur. Use different sheets and shuffled layout patches as negatives. Fit a nonnegative, regularized logistic regression to cosine similarities across five descriptors. No human labels or pretrained weights are required.
 3. Score every old/new combination at 0°, 90°, 180° and 270°. Keep the best orientation. A pair must rank first in both directions, clear `--min-score 0.65` and beat the second candidate on each side by at least `--min-gap 0.08`. Increase either threshold to accept fewer automatic links.
 
-The [stable top-two selection check](examples/TOP-TWO-RANKING.md) measures the ranking stage separately from PDF rendering and pair scoring.
+The [stable top-two selection check](examples/TOP-TWO-RANKING.md) measures the ranking stage separately from PDF rendering and pair scoring. The [training memory replay](examples/TRAINING-MEMORY.md) measures anchor reuse and bounded descriptor batches separately from the full pipeline.
 
 **Review** signals a close alternative or a conflicting reverse match. **Unpaired** means the score was too low or the other set had no usable pages. **Blank** means the image had very little measurable ink. Scores rank candidates within one run. They are not calibrated probabilities of correctness.
 
