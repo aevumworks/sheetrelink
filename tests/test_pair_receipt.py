@@ -1,0 +1,89 @@
+import csv
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import pypdfium2 as pdfium
+
+from sheetrelink.demo import example
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "examples" / "pair_receipt.py"
+
+
+def cli(action, old, new, folder):
+    return subprocess.run([sys.executable, str(CLI), action,
+                           str(old), str(new), str(folder)],
+                          cwd=ROOT, capture_output=True, text=True)
+
+
+def pairs(path):
+    with path.open(newline="", encoding="utf-8") as stream:
+        return {int(row["page"]): int(row["partner"]) for row in csv.DictReader(stream)
+                if row["source"] == "before" and row["status"] == "paired"}
+
+
+class PairReceiptTests(unittest.TestCase):
+    def test_real_pdf_revision_swaps_and_stale_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            old, new = example(folder)
+            results = folder / "results"
+            original_bytes = [old.read_bytes(), new.read_bytes()]
+            completed = cli("run", old, new, results)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(pairs(results / "pairs.csv"), {1: 3, 2: 4, 3: 1})
+            self.assertEqual(cli("verify", old, new, results).returncode, 0)
+
+            copy = folder / "same.pdf"
+            shutil.copyfile(new, copy)
+            self.assertEqual(cli("verify", old, copy, results).returncode, 0)
+
+            reordered = folder / "reordered.pdf"
+            with pdfium.PdfDocument(new) as doc, pdfium.PdfDocument.new() as target:
+                target.import_pages(doc, [2, 1, 0, 3, 4, 5, 6])
+                target.save(reordered)
+            stale = cli("verify", old, reordered, results)
+            self.assertEqual(stale.returncode, 1, stale.stderr)
+            self.assertIn("Changed: after", stale.stdout)
+            new_results = folder / "new-results"
+            completed = cli("run", old, reordered, new_results)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(pairs(new_results / "pairs.csv"), {1: 1, 2: 4, 3: 3})
+            self.assertEqual(cli("verify", old, reordered, new_results).returncode, 0)
+
+            swapped = cli("verify", new, old, results)
+            self.assertEqual(swapped.returncode, 1)
+            self.assertIn("before, after", swapped.stdout)
+            with (results / "pairs.csv").open("ab") as stream:
+                stream.write(b"\n")
+            changed = cli("verify", old, new, results)
+            self.assertEqual(changed.returncode, 1)
+            self.assertIn("pairs.csv", changed.stdout)
+
+            self.assertEqual(cli("verify", old, folder / "missing.pdf", results).returncode, 2)
+            manifest = results / "receipt.json"
+            value = json.loads(manifest.read_text())
+            value["schema"] = True
+            manifest.write_text(json.dumps(value), encoding="utf-8")
+            self.assertEqual(cli("verify", old, new, results).returncode, 2)
+            self.assertEqual([old.read_bytes(), new.read_bytes()], original_bytes)
+
+    def test_failed_match_has_no_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            bad = folder / "invalid.pdf"
+            bad.write_bytes(b"not a pdf")
+            results = folder / "results"
+            completed = cli("run", bad, bad, results)
+            self.assertEqual(completed.returncode, 2)
+            self.assertFalse((results / "receipt.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

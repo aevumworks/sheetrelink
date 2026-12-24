@@ -57,3 +57,36 @@ for old 5–6, consistent with the published section lists. The extraction
 layout was previously developed on a different FHWA section. This is
 a held-out test of the same publisher's layout, not evidence of general
 recognition accuracy or engineering equivalence between standards.
+
+## Bind a matching report to the exact input versions (experimental)
+
+Page counts and the number of accepted links are not enough to identify
+which files a report belongs to. On the six-page-before/seven-page-after
+fictional demo, swapping after pages 1 and 3 preserves all decision counts,
+but two of the three accepted links in the original report now refer to
+different drawings. Do not reuse a mapping based on filenames alone.
+
+With SheetRelink installed, run:
+
+```sh
+python examples/pair_receipt.py run old.pdf new.pdf results
+python examples/pair_receipt.py verify old.pdf new.pdf results
+```
+
+The wrapper runs the normal matcher in a new or empty output directory.
+It compares SHA-256 checksums of both input roles before and after the
+run and writes `receipt.json` only after a successful run with matching
+checksums. Verification checks both inputs and all three report files.
+Renaming or moving a byte-identical input does not invalidate the receipt.
+Exit status 0 means exact file bytes agree, 1 means a digest differs,
+and 2 means verification could not be completed (e.g., a missing file).
+If the run fails or the input changes, discard the incomplete output
+and run again in a new folder.
+
+This assumes stable files during matching and a trusted original receipt.
+It does not establish drawing equivalence, accuracy, authorship, or
+protection from deliberate edits of both the artifacts and their receipt.
+It cannot rule out a transient change reverted during matching.
+The helper is local, does not upload files, and does not include source
+paths in the receipt. This is an optional source example, not a change
+to the installed v0.1.1 CLI.
