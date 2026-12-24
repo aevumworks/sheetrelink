@@ -25,11 +25,17 @@ def digests(paths):
     return result
 
 
-def run(before, after, folder):
+def run(before, after, folder, *, min_score=None, min_gap=None, ignore_pdf_annotations=False):
     inputs = {"before": before, "after": after}
     expected = digests(inputs)
-    subprocess.run([sys.executable, "-m", "sheetrelink", "match",
-                    str(before), str(after), "--out", str(folder)], check=True)
+    command = [sys.executable, "-m", "sheetrelink", "match",
+               str(before), str(after), "--out", str(folder)]
+    for flag, value in (("--min-score", min_score), ("--min-gap", min_gap)):
+        if value is not None:
+            command.extend((flag, str(value)))
+    if ignore_pdf_annotations:
+        command.append("--ignore-pdf-annotations")
+    subprocess.run(command, check=True)
     if digests(inputs) != expected:
         raise ValueError("Input bytes changed during matching; report is not receipted")
     report_paths = {role: folder / role for role in REPORTS}
@@ -60,10 +66,18 @@ def main():
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--min-score", type=float, help="run: override matchup threshold")
+    parser.add_argument("--min-gap", type=float, help="run: override reciprocal margin")
+    parser.add_argument("--ignore-pdf-annotations", action="store_true",
+                        help="run: exclude PDF annotations from matching and previews")
     args = parser.parse_args()
+    if args.action == "verify" and (args.min_score is not None or args.min_gap is not None
+                                    or args.ignore_pdf_annotations):
+        parser.error("matching options apply only to run; verify checks saved bytes")
     try:
         if args.action == "run":
-            run(args.before, args.after, args.folder)
+            run(args.before, args.after, args.folder, min_score=args.min_score,
+                min_gap=args.min_gap, ignore_pdf_annotations=args.ignore_pdf_annotations)
             print("Receipt written.")
         else:
             changed = verify(args.before, args.after, args.folder)

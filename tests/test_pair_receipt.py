@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "examples" / "pair_receipt.py"
 
 
-def cli(action, old, new, folder):
+def cli(action, old, new, folder, *flags):
     return subprocess.run([sys.executable, str(CLI), action,
-                           str(old), str(new), str(folder)],
+                           str(old), str(new), str(folder), *flags],
                           cwd=ROOT, capture_output=True, text=True)
 
 
@@ -73,6 +73,29 @@ class PairReceiptTests(unittest.TestCase):
             manifest.write_text(json.dumps(value), encoding="utf-8")
             self.assertEqual(cli("verify", old, new, results).returncode, 2)
             self.assertEqual([old.read_bytes(), new.read_bytes()], original_bytes)
+
+    def test_explicit_matching_options_are_receipted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            old, new = example(folder)
+            results = folder / "results"
+            args = ("--min-score", ".72", "--min-gap", ".1", "--ignore-pdf-annotations")
+            result = cli("run", old, new, results, *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads((results / "pairs.json").read_text())
+            self.assertEqual(report["thresholds"], {"score": .72, "gap": .1})
+            self.assertEqual(report["render_options"], {"draw_annots": False})
+            self.assertEqual(cli("verify", old, new, results).returncode, 0)
+            self.assertEqual(cli("verify", old, new, results, *args).returncode, 2)
+            stale = folder / "other-options"
+            self.assertEqual(cli("run", old, new, stale).returncode, 0)
+            shutil.copyfile(stale / "pairs.json", results / "pairs.json")
+            result = cli("verify", old, new, results)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("pairs.json", result.stdout)
+            invalid = folder / "invalid-options"
+            self.assertEqual(cli("run", old, new, invalid, "--min-gap", "0").returncode, 2)
+            self.assertFalse((invalid / "receipt.json").exists())
 
     def test_failed_match_has_no_receipt(self):
         with tempfile.TemporaryDirectory() as temp:

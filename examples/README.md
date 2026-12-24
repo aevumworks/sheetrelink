@@ -73,6 +73,18 @@ python examples/pair_receipt.py run old.pdf new.pdf results
 python examples/pair_receipt.py verify old.pdf new.pdf results
 ```
 
+To use a different matching policy and still bind the actual reports:
+
+```sh
+python examples/pair_receipt.py run old.pdf new.pdf alternate --min-score .72 --min-gap .1 --ignore-pdf-annotations
+python examples/pair_receipt.py verify old.pdf new.pdf alternate
+```
+
+The optional matching flags are forwarded only by `run`; `verify` checks
+the exact saved bytes, including the recorded thresholds and render option
+in pairs.json. It rejects matching flags instead of silently ignoring them.
+It does not establish that an independently chosen matching policy is correct.
+
 The wrapper runs the normal matcher in a new or empty output directory.
 It compares SHA-256 checksums of both input roles before and after the
 run and writes `receipt.json` only after a successful run with matching
