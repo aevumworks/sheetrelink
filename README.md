@@ -50,7 +50,9 @@ maps**, all 97 accepted physical links remained the same. On the common
 81 nonmatching IDs.
 
 This is a same-publisher holdout and a controlled order test, not a
-field-wide accuracy estimate or proof of every pair. The review and
+field-wide accuracy estimate or proof of every pair.
+A separate [training-order sensitivity replay](examples/BEFORE-ORDER.md)
+shows why reordering the older set is a different experiment. The review and
 delivery examples are available in the source tree; the v0.1.1 release
 contains the core matcher, not these later examples.
 [Reproduce the field-data experiments](examples/README.md#field-data-replay-separately-issued-original-and-revised-drawing-sets)
