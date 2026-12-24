@@ -134,3 +134,46 @@ also trigger it; unchanged dimensions can conceal stretched content.
 This is neither an engineering scale check nor validation of the
 drawing geometry. It does not relink pages or alter their scores.
 Use exact original files for the report (see the receipt helper above).
+
+## Handoff acceptance: a complete delivery can still contain the wrong drawing version
+
+For a drawing-review delivery, two independent checks answer different
+questions:
+
+- The pair receipt binds the exact before/after files to their three
+  generated reports. It does not inventory additional deliverables.
+- [PackReceipt](https://github.com/aevumworks/packreceipt) verifies the
+  relative file paths and bytes of the whole folder against the sender's
+  manifest. It does not establish that a match report belongs to the
+  drawings inside that manifest.
+
+Download [PackReceipt v0.1.0's zipapp](https://github.com/aevumworks/packreceipt/releases/download/v0.1.0/packreceipt-0.1.0.pyz)
+and run this replay from the SheetRelink source directory. It checks
+the pinned asset's SHA-256 and creates all fixtures in a new temporary
+directory; no customer drawings or network calls are used by the replay.
+
+```sh
+python -m examples.delivery_replay /path/to/packreceipt-0.1.0.pyz
+```
+
+On the fictional six-page-before/seven-page-after SheetRelink demo,
+with a separately added reviewer-notes file, the actual two programs
+produce the following exit codes:
+
+| Scenario | Pair receipt | PackReceipt |
+| --- | ---: | ---: |
+| Correct input/report package copied to receiver | 0 | 0 |
+| One extra required notes file missing after manifest | 0 | 1 |
+| Different seven-page PDF packed **before** sender manifest, stale matching report | 1 | 0 |
+| PDF changes **after** approved manifest | 1 | 1 |
+
+The altered PDF swaps after pages 1 and 3 and preserves the page
+count. Neither check on its own can establish both intended report
+binding and full delivery completeness. Together they cover these
+four byte-level controls, not the correctness of the visual match,
+engineering review, authenticity or malicious modification of trusted
+receipts. In a real workflow, keep the original run receipt and
+approve the full-folder manifest independently, then send the
+manifest through a trusted channel. Both checks are read-only at
+verification. Use fresh output folders and inspect the result before
+releasing any drawing package.
