@@ -115,10 +115,22 @@ def score_pairs(old, new, params):
 
 def _choices(scores):
     """Stable best and second-best candidates, with zero as the null baseline."""
-    order = np.argsort(-scores, axis=1, kind="stable")[:, :2]
-    ranked = np.take_along_axis(scores, order, axis=1)
-    gaps = ranked[:, 0] - (ranked[:, 1] if ranked.shape[1] == 2 else 0)
-    return order, gaps
+    # The matcher produces finite floating-point probabilities. Two stable
+    # argmax selections avoid sorting every candidate when only two are used.
+    # Keep the previous behavior for other arrays (including nonfinite values).
+    if (scores.shape[1] < 2 or scores.dtype.kind != "f"
+            or not np.isfinite(scores).all()):
+        order = np.argsort(-scores, axis=1, kind="stable")[:, :2]
+        ranked = np.take_along_axis(scores, order, axis=1)
+        gaps = ranked[:, 0] - (ranked[:, 1] if ranked.shape[1] == 2 else 0)
+        return order, gaps
+    work = scores.copy(order="C")
+    rows = np.arange(len(work))
+    first = np.argmax(work, axis=1)
+    largest = work[rows, first]
+    work[rows, first] = -np.inf
+    second = np.argmax(work, axis=1)
+    return np.column_stack((first, second)), largest - work[rows, second]
 
 
 def match(old, new, min_score=.65, min_gap=.08):
