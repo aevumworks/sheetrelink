@@ -60,3 +60,61 @@ class FullpageScanPpiTest(unittest.TestCase):
             self.assertEqual(pages[0], dict(page=1, status="at_or_above",
                                            x_ppi="200", y_ppi="200"))
             self.assertEqual(pages[1]["status"], "unmeasured")
+
+    def test_exact_non_default_user_unit_and_refusal(self):
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import FloatObject, NameObject, TextStringObject
+        from examples.fullpage_scan_ppi import audit
+
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            img, base = root / "image.png", root / "base.pdf"
+            Image.new("L", (2000, 1200), 200).save(img, dpi=(300, 300))
+            canvas = Canvas(str(base), pagesize=(720, 360), pdfVersion=(1, 6))
+            canvas.drawImage(str(img), 0, 0, width=720, height=360)
+            canvas.showPage()
+            canvas.save()
+
+            # Same pixels and placement in user coordinates. Physical size differs.
+            for scale, expected in (
+                ("0.5", ("400", "480", "at_or_above")),
+                ("1", ("200", "240", "at_or_above")),
+                ("1.25", ("160", "192", "below")),
+                ("2", ("100", "120", "below")),
+                ("0", None),
+                ("-1", None),
+            ):
+                with self.subTest(scale=scale):
+                    path = root / f"unit-{scale}.pdf"
+                    writer = PdfWriter()
+                    writer.pdf_header = "%PDF-1.6"
+                    page = writer.add_page(PdfReader(base).pages[0])
+                    page[NameObject("/UserUnit")] = FloatObject(scale)
+                    writer.write(path)
+                    before = path.read_bytes()
+                    result = audit(path, Fraction(200))["pages"][0]
+                    if expected is None:
+                        self.assertEqual(result["status"], "unmeasured")
+                    else:
+                        self.assertEqual((result["x_ppi"], result["y_ppi"],
+                                          result["status"]), expected)
+                    self.assertEqual(path.read_bytes(), before)
+
+            # A string that resembles a number is not a valid UserUnit.
+            writer = PdfWriter()
+            page = writer.add_page(PdfReader(base).pages[0])
+            page[NameObject("/UserUnit")] = TextStringObject("2")
+            path = root / "string-unit.pdf"
+            writer.write(path)
+            self.assertEqual(audit(path, Fraction(200))["pages"][0]["status"],
+                             "unmeasured")
+
+            # UserUnit support does not broaden the rotated-page policy.
+            writer = PdfWriter()
+            page = writer.add_page(PdfReader(base).pages[0])
+            page[NameObject("/UserUnit")] = FloatObject("2")
+            page.rotate(90)
+            path = root / "rotated-unit.pdf"
+            writer.write(path)
+            self.assertEqual(audit(path, Fraction(200))["pages"][0]["status"],
+                             "unmeasured")

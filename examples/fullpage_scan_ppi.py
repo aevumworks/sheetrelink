@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
-from pypdf.generic import ContentStream
+from pypdf.generic import ContentStream, FloatObject, NumberObject
 
 
 class Unmeasured(ValueError):
@@ -23,16 +23,24 @@ def box_values(box):
 
 
 def measure(page, reader):
-    require(Fraction(str(page.get("/Rotate", 0))) % 360 == 0
-            and Fraction(str(page.get("/UserUnit", 1))) == 1,
-            "rotated page or non-default UserUnit")
+    require(Fraction(str(page.get("/Rotate", 0))) % 360 == 0,
+            "rotated page")
+    # PDF UserUnit scales both physical axes, not the declared page box.
+    raw_unit = page.get("/UserUnit", NumberObject(1)).get_object()
+    require(isinstance(raw_unit, (NumberObject, FloatObject)),
+            "UserUnit must be a PDF number")
+    try:
+        unit = Fraction(str(raw_unit))
+    except (ValueError, OverflowError) as exc:
+        raise Unmeasured("invalid UserUnit") from exc
+    require(unit > 0, "UserUnit must be positive")
     box = box_values(page.mediabox)
     require(box == box_values(page.cropbox), "different crop and media boxes")
     require(not page.get("/Annots"), "annotations not inspected")
     contents = page.get_contents()
     require(contents is not None, "no page content")
     stack, images = [], []
-    # Positive axis-aligned CTM only, in default PDF points.
+    # Positive axis-aligned CTM only, in default user-space units.
     sx, sy, tx, ty = map(Fraction, (1, 1, 0, 0))
     for values, op in ContentStream(contents, reader).operations:
         if op == b"q":
@@ -59,7 +67,7 @@ def measure(page, reader):
             w, h = (Fraction(str(obj[k])) for k in ("/Width", "/Height"))
             require(w > 0 and h > 0 and w.denominator == h.denominator == 1,
                     "invalid image dimensions")
-            images.append((72 * w / sx, 72 * h / sy))
+            images.append((72 * w / (sx * unit), 72 * h / (sy * unit)))
         elif op in (b"BT", b"ET", b"Tf", b"TL"):
             # No text-showing operators are accepted.
             continue

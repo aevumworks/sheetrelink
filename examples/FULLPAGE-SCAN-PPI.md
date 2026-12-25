@@ -18,8 +18,8 @@ The PDF's original physical placement and raster pixel count determine
 effective PPI along each axis. They do not establish the scanner's actual
 optical resolution, whether the source was upsampled, legibility or
 authenticity. The checker requires a single unmasked image exactly filling
-the media/crop box, positive axis-aligned matrices, default UserUnit,
-no rotated page, annotations, vector/text paint, forms, or other unsupported
+the media/crop box, positive axis-aligned matrices, positive numeric
+UserUnit (default 1), no rotated page, annotations, vector/text paint, forms, or other unsupported
 operators. It intentionally withholds measurement for mixed or more complex
 pages instead of guessing. It does not modify, upload, render or approve a PDF.
 Exit 0 means every page in this subset meets the supplied effective PPI
@@ -49,3 +49,35 @@ preservation. They use invented PDFs; no actual archival submission
 or certification is claimed. Other submission requirements, including
 signature validity, file-size limits and unobscured content, are
 outside this tool.
+
+
+## Same page coordinates, different physical size
+
+PDF 1.6 introduced the optional [UserUnit page entry](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/pdfreference1.6.pdf#page=144).
+Each default user-space unit has a physical length of UserUnit / 72
+inches. For a single image placed across a width of `sx` default user
+units, the effective horizontal PPI is `72 * pixel_width / (sx * UserUnit)`;
+the same scale applies vertically. The checker now includes this
+factor for positive numeric values, leaving invalid values and rotated
+pages unmeasured.
+
+In four invented PDFs the raster dimensions (2000 × 1200) and placement
+(720 × 360 user units) are identical, and only UserUnit differs. A
+separate MuPDF 1.26.6 inspection of the physical page rectangle and
+image pixels corroborated the exact calculation.
+
+| UserUnit | Physical page (inches) | pdfimages 25.03.0 x/y PPI | Exact placed PPI (both axes) | At least 200? |
+| --- | --- | --- | --- | --- |
+| 0.5 | 5 × 2.5 | 200 / 240 | 400 / 480 | Yes |
+| 1 | 10 × 5 | 200 / 240 | 200 / 240 | Yes |
+| 1.25 | 12.5 × 6.25 | 200 / 240 | 160 / 192 | No |
+| 2 | 20 × 10 | 200 / 240 | 100 / 120 | No |
+
+In these particular synthetic files, the list output was unchanged
+across the four placements; treating those displayed values as exact
+physical PPI would give false acceptance at the stated threshold.
+This is limited to the tested tool version and crafted fixtures, not
+a general claim about all Poppler operations. The checker measures
+declared physical geometry and is not a PDF conformance validator or
+a guarantee that every viewer, printer, or scanning system honors
+UserUnit. Input bytes were unchanged.
