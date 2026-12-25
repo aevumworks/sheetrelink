@@ -23,8 +23,13 @@ def box_values(box):
 
 
 def measure(page, reader):
-    require(Fraction(str(page.get("/Rotate", 0))) % 360 == 0,
-            "rotated page")
+    # Rotate is an integer quarter-turn in the page dictionary. Report PPI
+    # along displayed page axes; retain the ordinary default-space coverage
+    # test below. Rotation of content matrices remains unsupported.
+    raw_rotation = page.get("/Rotate", NumberObject(0)).get_object()
+    require(isinstance(raw_rotation, NumberObject) and raw_rotation % 90 == 0,
+            "Rotate must be an integer multiple of 90")
+    rotation = raw_rotation % 360
     # PDF UserUnit scales both physical axes, not the declared page box.
     raw_unit = page.get("/UserUnit", NumberObject(1)).get_object()
     require(isinstance(raw_unit, (NumberObject, FloatObject)),
@@ -74,7 +79,8 @@ def measure(page, reader):
         else:
             raise Unmeasured("unsupported page operator: " + op.decode("ascii", "replace"))
     require(not stack and len(images) == 1, "missing image or unbalanced state")
-    return images[0]
+    x, y = images[0]
+    return (y, x) if rotation in (90, 270) else (x, y)
 
 
 def audit(path, threshold):

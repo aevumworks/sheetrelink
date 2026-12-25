@@ -109,12 +109,27 @@ class FullpageScanPpiTest(unittest.TestCase):
             self.assertEqual(audit(path, Fraction(200))["pages"][0]["status"],
                              "unmeasured")
 
-            # UserUnit support does not broaden the rotated-page policy.
-            writer = PdfWriter()
-            page = writer.add_page(PdfReader(base).pages[0])
-            page[NameObject("/UserUnit")] = FloatObject("2")
-            page.rotate(90)
-            path = root / "rotated-unit.pdf"
-            writer.write(path)
-            self.assertEqual(audit(path, Fraction(200))["pages"][0]["status"],
-                             "unmeasured")
+            # Page-dictionary quarter turns swap the reported display axes,
+            # but do not change the two-axis threshold verdict.
+            from pypdf.generic import NumberObject
+            for unit, xy in [("1", ("200", "240")), ("1.25", ("160", "192"))]:
+                for angle in (0, 90, 180, 270, 450, -90, 45):
+                    with self.subTest(unit=unit, angle=angle):
+                        writer = PdfWriter()
+                        writer.pdf_header = "%PDF-1.6"
+                        page = writer.add_page(PdfReader(base).pages[0])
+                        page[NameObject("/UserUnit")] = FloatObject(unit)
+                        page[NameObject("/Rotate")] = NumberObject(angle)
+                        path = root / f"rotated-{unit}-{angle}.pdf"
+                        writer.write(path)
+                        before = path.read_bytes()
+                        result = audit(path, Fraction(200))["pages"][0]
+                        if angle == 45:
+                            self.assertEqual(result["status"], "unmeasured")
+                        else:
+                            expected = xy[::-1] if angle % 180 else xy
+                            self.assertEqual((result["x_ppi"], result["y_ppi"]),
+                                             expected)
+                            self.assertEqual(result["status"],
+                                             "at_or_above" if unit == "1" else "below")
+                        self.assertEqual(path.read_bytes(), before)

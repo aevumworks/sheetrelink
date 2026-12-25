@@ -19,7 +19,8 @@ effective PPI along each axis. They do not establish the scanner's actual
 optical resolution, whether the source was upsampled, legibility or
 authenticity. The checker requires a single unmasked image exactly filling
 the media/crop box, positive axis-aligned matrices, positive numeric
-UserUnit (default 1), no rotated page, annotations, vector/text paint, forms, or other unsupported
+UserUnit (default 1), integer quarter-turn page rotation, no annotations,
+vector/text paint, forms, or other unsupported
 operators. It intentionally withholds measurement for mixed or more complex
 pages instead of guessing. It does not modify, upload, render or approve a PDF.
 Exit 0 means every page in this subset meets the supplied effective PPI
@@ -58,8 +59,7 @@ Each default user-space unit has a physical length of UserUnit / 72
 inches. For a single image placed across a width of `sx` default user
 units, the effective horizontal PPI is `72 * pixel_width / (sx * UserUnit)`;
 the same scale applies vertically. The checker now includes this
-factor for positive numeric values, leaving invalid values and rotated
-pages unmeasured.
+factor for positive numeric values, leaving invalid values unmeasured.
 
 In four invented PDFs the raster dimensions (2000 × 1200) and placement
 (720 × 360 user units) are identical, and only UserUnit differs. A
@@ -81,3 +81,32 @@ a general claim about all Poppler operations. The checker measures
 declared physical geometry and is not a PDF conformance validator or
 a guarantee that every viewer, printer, or scanning system honors
 UserUnit. Input bytes were unchanged.
+
+
+## Display-axis PPI on rotated scans
+
+The page dictionary's [Rotate entry](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/pdfreference1.6.pdf#page=143)
+specifies integer multiples of 90 degrees. The coverage check still
+uses unrotated default user-space coordinates; the reported x/y PPI
+now refer to displayed page axes. A quarter-turn of 90° or 270°
+swaps those two values, but it does not change a threshold requiring
+both axes to meet the same PPI.
+
+Eight synthetic files placed the same asymmetric red/blue 2000 × 1200
+image over a 720 × 360 user-space page. Only UserUnit and page rotation
+changed. MuPDF 1.26.6 rendered each at 72 dpi; the raster dimensions and
+the orientation of the color split independently confirmed the new
+display-axis values.
+
+| UserUnit | Rotate | Rendered page at 72 dpi | Display x/y PPI | At least 200? |
+| --- | --- | --- | --- | --- |
+| 1 | 0°, 180° | 720 × 360 | 200 / 240 | Yes |
+| 1 | 90°, 270° | 360 × 720 | 240 / 200 | Yes |
+| 1.25 | 0°, 180° | 900 × 450 | 160 / 192 | No |
+| 1.25 | 90°, 270° | 450 × 900 | 192 / 160 | No |
+
+The independent color split changed from vertical to horizontal on
+quarter-turns. The tests also cover equivalent rotations above 360°
+and negative rotations, and refuse a malformed 45° Rotate value.
+Arbitrary rotation embedded in content matrices, clipping and mixed
+painting remain outside the subset. Original files were not changed.
