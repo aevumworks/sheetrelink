@@ -103,6 +103,11 @@ reader-generated page numbers; these are manual review clues only.
 The optional [accepted-link label audit](examples/ACCEPTED-LABEL-AUDIT.md)
 flags repeated, inconsistent or incomplete labels even on accepted pairs.
 
+The optional [full-page scan placed-PPI check](examples/FULLPAGE-SCAN-PPI.md)
+measures one raster image's exact effective resolution in a narrowly
+supported PDF. It reports unmeasured pages rather than guessing. No
+official submission, signature or scan-quality approval is implied.
+
 The optional [annotation review experiment](examples/ANNOTATION-REVIEW.md)
 finds candidate locations for simple old text highlights on accepted
 matching pages. It produces a read-only review queue, not migrated comments.
