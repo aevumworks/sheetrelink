@@ -21,7 +21,7 @@ def rect_for_highlight(page, annotation):
         return None
     media = tuple(map(float, page.mediabox))
     crop = tuple(map(float, page.cropbox))
-    if page.rotation % 360 or media != crop or media[:2] != (0, 0):
+    if page.rotation % 90 or media != crop or media[:2] != (0, 0):
         return None
     if float(page.get("/UserUnit", 1)) != 1:
         return None

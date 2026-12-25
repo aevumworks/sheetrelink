@@ -11,7 +11,7 @@ import pypdfium2 as pdfium
 try:
     from pypdf import PdfReader, PdfWriter, PageObject
     from pypdf.annotations import Highlight, Text
-    from pypdf.generic import ArrayObject, FloatObject
+    from pypdf.generic import ArrayObject, FloatObject, NameObject, NumberObject
 except ImportError as exc:
     raise unittest.SkipTest("Optional pypdf annotation review dependency is not installed") from exc
 from reportlab.pdfgen.canvas import Canvas
@@ -57,14 +57,46 @@ class AnnotationReviewTest(unittest.TestCase):
             [FloatObject(n) for n in (10,40,30,40,10,20,30,20)]))
         self.assertEqual(rect_for_highlight(page,valid),(10,20,30,40))
         page.rotate(90)
-        self.assertIsNone(rect_for_highlight(page,valid))
+        self.assertEqual(rect_for_highlight(page,valid),(10,20,30,40))
         page.rotate(270)
+        page[NameObject("/Rotate")]=NumberObject(45)
+        self.assertIsNone(rect_for_highlight(page,valid))
+        page[NameObject("/Rotate")]=NumberObject(0)
         page.cropbox.lower_left=(1,1)
         self.assertIsNone(rect_for_highlight(page,valid))
         page.cropbox.lower_left=(0,0)
         multi=Highlight(rect=(10,20,30,40),quad_points=ArrayObject(
             [FloatObject(n) for n in (10,40,30,40,10,20,30,20)*2]))
         self.assertIsNone(rect_for_highlight(page,multi))
+
+    def test_actual_pdfium_quarter_turn_source_coordinates(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            source=root/"source.pdf"
+            canvas=Canvas(str(source),pagesize=(300,200))
+            canvas.drawString(30,150,"TARGET")
+            canvas.drawString(150,50,"OTHER")
+            canvas.save()
+            with pdfium.PdfDocument(source) as doc, closing(doc[0]) as page, closing(page.get_textpage()) as text:
+                with closing(text.search("TARGET")) as search:
+                    index,count=search.get_next()
+                boxes=[text.get_charbox(k,loose=True) for k in range(index,index+count)]
+                l,b,r,t=min(x[0] for x in boxes),min(x[1] for x in boxes),max(x[2] for x in boxes),max(x[3] for x in boxes)
+            for rotation in (0,90,180,270):
+                with self.subTest(rotation=rotation):
+                    writer=PdfWriter(clone_from=source)
+                    writer.pages[0].rotate(rotation)
+                    q=ArrayObject([FloatObject(v) for v in (l,t,r,t,l,b,r,b)])
+                    writer.add_annotation(0,Highlight(rect=(l,b,r,t),quad_points=q))
+                    path=root/f"{rotation}.pdf"
+                    writer.write(path)
+                    reader=PdfReader(path)
+                    page=reader.pages[0]
+                    rect=rect_for_highlight(page,page["/Annots"][0].get_object())
+                    self.assertIsNotNone(rect)
+                    with pdfium.PdfDocument(path) as doc, closing(doc[0]) as pdf_page, closing(pdf_page.get_textpage()) as text:
+                        self.assertEqual(pdf_page.get_size(),(200,300) if rotation%180 else (300,200))
+                        self.assertEqual(text.get_text_bounded(*rect,errors="strict"),"TARGET")
 
     def test_reciprocal_guard(self):
         with self.assertRaises(ValueError):
@@ -84,6 +116,12 @@ class AnnotationReviewTest(unittest.TestCase):
             plain, old, new = d/"plain.pdf", d/"old.pdf", d/"new.pdf"
             add_text(raw_old,plain,old_labels)
             add_notes(plain,old,old_labels)
+            # Quarter-turn the original source page after annotations exist.
+            rotated=PdfWriter(clone_from=old)
+            rotated.pages[0].rotate(90)
+            rotated_path=d/"old-rotated.pdf"
+            rotated.write(rotated_path)
+            old=rotated_path
             add_text(raw_new,new,new_labels)
             original=[x.read_bytes() for x in (old,new)]
             report=d/"report"

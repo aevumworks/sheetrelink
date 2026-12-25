@@ -31,8 +31,10 @@ unique review candidates; exit 0 means no non-widget annotation was found;
 exit 2 means the comparison could not be completed. The tool makes no
 changes to either PDF.
 
-Only single-quad, axis-aligned highlights on an unrotated, uncropped
-source page with a zero origin and default user unit are supported.
+Only single-quad, axis-aligned highlights in the native PDF page coordinate
+system on an uncropped source page with zero origin and default user unit
+are supported. Metadata rotations that are multiples of 90 degrees are
+allowed; arbitrary transforms, crop changes and nondefault units are not.
 The selected quote must be printable ASCII, no leading/trailing
 whitespace, up to 512 characters, and occur exactly once in the
 source page. A target must be an accepted reciprocal page match and
@@ -52,8 +54,9 @@ python -m unittest discover -s tests -p test_annotation_review.py -v
 The test creates fictional before/after drawings using the original
 SheetRelink demo, adds six text highlights and one unsupported note,
 and runs the actual matching and review CLIs with default thresholds.
-The three uniquely paired pages still match 1→3, 2→4 and 3→1 (the latter
-needs a quarter-turn correction). The quote-only and ordinal controls
+The three uniquely paired pages still match 1→3, 2→4 and 3→1. The
+first annotated source page is rotated 90 degrees after highlights are
+written; two correct review candidates and the original abstentions remain. The quote-only and ordinal controls
 were checked separately on the six-highlight fixture: global unique
 quote gives one correct candidate; ordinal lookup proposes one unsafe
 candidate on the duplicated sheet. The combined method gives two
@@ -86,3 +89,25 @@ This is an independent example where the drawing-oriented visual method
 and simple highlight restrictions do **not** solve the annotation task.
 Text-heavy document migration is outside the supported scope; do not
 lower thresholds to treat these results as successful migration.
+
+## Source-page quarter-turn coordinate control
+
+The raw highlight QuadPoints remain in PDF native page coordinates
+when only page rotation metadata changes. Actual pypdf 6.21.4 and
+pypdfium2 5.13.0 on a fictional 300 × 200 PDF with a TARGET label
+and an independent distractor give the following exact readback:
+
+| Page rotation | PDFium page size | Text read from original QuadPoints box |
+| --- | --- | --- |
+| 0 | 300 × 200 | TARGET |
+| 90 | 200 × 300 | TARGET |
+| 180 | 300 × 200 | TARGET |
+| 270 | 200 × 300 | TARGET |
+
+The text bounds remain native coordinates even as the reported page
+dimensions swap. Do not apply display rotation to the raw QuadPoints
+before passing them to PDFium in this subset. The actual paired-PDF
+CLI regression now also rotates an annotated source page; the
+same expected candidate/abstention inventory is retained, with
+both input PDFs unchanged. Unsupported crop, nondefault units,
+non-quarter-turn rotations and arbitrary quads still abstain.
