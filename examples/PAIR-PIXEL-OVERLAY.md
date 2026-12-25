@@ -95,3 +95,7 @@ No output is uploaded; use approved local documents and keep them stable.
 For an independently labeled CAD-to-PDF teaching exercise with a known
 four-entity valve addition, see [the VJMAP replay](VJMAP-VALVE-REPLAY.md).
 It validates local pixel location, not automatic entity or region detection.
+
+The [flattened-hatching overlap control](HATCH-OVERLAP-REPLAY.md)
+demonstrates why ignoring a large changed region is not equivalent to
+verifying unchanged geometry.

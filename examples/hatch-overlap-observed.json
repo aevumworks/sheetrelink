@@ -1,0 +1,22 @@
+{
+  "raster_size": [
+    1200,
+    800
+  ],
+  "base_relative_changed_pixels": {
+    "base": 0,
+    "move": 2656,
+    "hatch": 23417,
+    "both": 25403
+  },
+  "geometry_change_pixels_hidden_in_combined_overlay": 335,
+  "geometry_change_pixels_outside_hatch_window": 0,
+  "geometry_change_pixels_when_both_versions_hatched": 1986,
+  "ignore_pdf_annotations_changes_any_mask": false,
+  "packet_status": "overlay_packet_incomplete",
+  "packet_overlay": null,
+  "default_pair_state": "unpaired",
+  "default_pair_score": 0.362407,
+  "default_min_score": 0.65,
+  "scope": "fictional plot and rendered ink only; no general CAD semantic classification"
+}
