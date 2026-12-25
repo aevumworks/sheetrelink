@@ -87,6 +87,26 @@ possible with default rendering. With annotations disabled both links
 correctly remained ambiguous. This is a deliberately strong control, not
 an estimate of error rates on field drawings. Verify against original PDFs.
 
+A second actual control uses [PyMuPDF's Document.bake](https://pymupdf.readthedocs.io/en/latest/document.html)
+(1.26.6) to make the two sets of red rectangles permanent content in
+temporary copies. All underlying drawings are deliberately identical.
+Both original sets contain one annotation per page; baked copies
+contain none. pypdfium2 5.13.0 renders the baked marks identically to the
+visible live marks in this fixture, even with annotations disabled:
+
+| Inputs, annotations disabled | Match decisions |
+| --- | --- |
+| Separate live annotations | Both pages remain in review |
+| Baked rectangles | 1→2 and 2→1 paired |
+
+The latter are visual pairs, not established drawing identities.
+A zero annotation count and the ignore-annotations option cannot recover
+information lost by flattening. Prefer original unflattened drawings
+or independently verified sheet identifiers when review provenance
+matters. The optional `python -m unittest discover -s tests -p test_annotation_render_option.py -v`
+replay uses the pinned PyMuPDF version only; the matcher never bakes
+or modifies the user's PDFs.
+
 For a small project (up to 32 pages per edition), the [one-command revision review packet](examples/PAIR-PIXEL-OVERLAY.md#one-command-for-a-bounded-revision-review-packet) is a source-only pilot that combines matching receipts, unshifted overlay previews, a review PDF and an explicit unresolved-page inventory. It is not design-change approval.
 
 ## Optional: title metadata to help manual review
