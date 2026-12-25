@@ -17,4 +17,25 @@ Requires the project's Python dependencies and Poppler `pdftoppm`. The script us
 
 Both map regions contain 226,925 pixels combined per rendering. All same-source controls found zero shift and zero differences. Integer shared/union counts at the top five candidates were checked by direct slicing, independently from FFT correlation. Counts vary with the renderer; the shared displacement is the observed evidence.
 
-This is an exploratory two-document case, not a general automatic alignment method, design-change count or approval. The map shift remains a manual review hypothesis, and the residuals may include real changes, changed rasterization and non-translational layout changes. The original automatic matcher and overlay tools remain unchanged. Do not use a local shift to silently remove differences, or infer physical distances from pixels.
+This is an exploratory two-document case, not a general automatic alignment method, design-change count or approval. The map shift remains a manual review hypothesis, and the residuals may include real changes, changed rasterization and non-translational layout changes. The original automatic matcher and default whole-page overlay remain unchanged. Do not use a local shift to silently remove differences, or infer physical distances from pixels.
+
+## Review a declared region without changing the automatic match
+
+For the specific upper-map hypothesis above, the manual-pair tool can
+now take two explicit same-size boxes in rendered pixel coordinates
+(x0, y0, x1, y1; half-open, after any declared rotation). Keep the old
+whole-sheet comparison for context; this command does not silently
+apply the shift or overwrite the prior packet.
+
+```sh
+python examples/manual_pair_overlay.py run original.pdf addendum.pdf --before-page 5 --after-page 7 --before-box 420 70 835 365 --after-box 524 68 939 363 --out upper-region
+python examples/manual_pair_overlay.py verify original.pdf addendum.pdf --out upper-region
+```
+
+On the pinned PDFs, the report compares 122,425 pixels, leaves
+809,975 pixels per page unexamined, and finds 3,101 old-only and 2,416
+new-only pixels. The PNG embeds both full-page ink thumbnails with
+marked boxes and the selected crop overlay. The receipt binds both
+source files, coordinates, PNG and JSON; selected boxes remain
+reviewer hypotheses. Unequal, empty or out-of-bounds boxes are refused,
+and box mode cannot also use the whole-page manual shift flags.

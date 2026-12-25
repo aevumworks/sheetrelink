@@ -65,3 +65,33 @@ class ManualPairTests(unittest.TestCase):
                                  "verify",str(old),str(new),"--out",str(out)],
                                 capture_output=True,text=True)
             self.assertEqual(proc.returncode,0,proc.stderr)
+
+    def test_explicit_shifted_regions_preserve_scope_and_receipt(self):
+        with TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            old,new=p/"old.pdf",p/"new.pdf"
+            for path,x in ((old,20),(new,60)):
+                c=Canvas(str(path),pagesize=(200,100),invariant=True)
+                c.rect(x,30,10,10,stroke=0,fill=1)
+                c.drawString(5,5,"fixed title")
+                c.showPage();c.save()
+            # scale is 2; old x=40..60, new x=120..140, top-left y=120..140.
+            before=(36,116,64,144);after=(116,116,144,144)
+            out=p/"region"
+            r=run(old,new,out,1,1,before_box=before,after_box=after)
+            self.assertEqual(r["region"]["before_xyxy"],list(before))
+            self.assertEqual(r["region"]["after_xyxy"],list(after))
+            self.assertEqual(r["region"]["compared_pixels"],784)
+            self.assertEqual(r["region"]["unexamined_pixels_per_page"],80000-784)
+            self.assertEqual(r["color_counts"]["old_only"]+r["color_counts"]["new_only"],0)
+            self.assertGreater(r["color_counts"]["shared_ink"],0)
+            self.assertEqual(verify(old,new,out),[])
+            for index,kwargs in enumerate((
+                {"before_box":before},
+                {"before_box":before,"after_box":(116,116,145,144)},
+                {"before_box":(-1,0,27,28),"after_box":after},
+                {"before_box":before,"after_box":after,"dx":1},
+            )):
+                invalid=p/f"invalid-{index}"
+                with self.assertRaises(ValueError):run(old,new,invalid,1,1,**kwargs)
+                self.assertFalse(invalid.exists())
