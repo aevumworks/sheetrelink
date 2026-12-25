@@ -99,3 +99,39 @@ It validates local pixel location, not automatic entity or region detection.
 The [flattened-hatching overlap control](HATCH-OVERLAP-REPLAY.md)
 demonstrates why ignoring a large changed region is not equivalent to
 verifying unchanged geometry.
+
+## Explicit reviewer-declared page pair
+
+When a reviewer independently knows the two page numbers, a low-score
+automatic match need not prevent a separate visual review. The optional
+manual route **never changes the automatic pairing or its thresholds**
+and does not turn a low-score pair into an accepted model match.
+
+```sh
+python examples/manual_pair_overlay.py run old.pdf new.pdf --before-page 2 --after-page 4 --out manual-review
+python examples/manual_pair_overlay.py verify old.pdf new.pdf --out manual-review
+```
+
+Both page numbers are required and one-based. Equal reported dimensions
+after a caller-declared quarter-turn are required. Explicit options are
+`--rotate-after-ccw`, `--ignore-pdf-annotations`, and bounded manual
+`--dy` / `--dx` as in the existing overlay helper. The defaults use
+zero rotation and shift; an alignment candidate is never auto-applied.
+
+A new directory contains `manual-overlay.png`, `manual-overlay.json`
+with `pair_origin: reviewer_declared`, and `receipt.json` binding the
+two exact input PDFs and the two output files by SHA-256. Keep these
+together. The receipt is not signed, does not verify the reviewer's
+identity or the accuracy of the page declaration, and assumes stable
+inputs during rendering. Verification returns 0 for matching bytes,
+1 for changed bytes, or 2 for invalid/unreadable evidence. The manual
+outputs are separate from the automatic review packet and do not claim
+that any design change has been identified or approved.
+
+The [flattened-hatch teaching control](HATCH-OVERLAP-REPLAY.md) has a
+known pair which defaults to unpaired. The explicit 1-to-1 manual
+command generated 25,403 changed ink pixels (993 old-only, 24,410
+new-only), byte-identical to the independently generated fixture
+overlay. Its input/output hashes passed; a changed metadata file and
+swapped source roles were rejected. This restores a local visualization
+for a declared page pair, **not** the occluded geometry information.
