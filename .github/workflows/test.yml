@@ -26,3 +26,9 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Exercise installed console command outside checkout
         run: python -c "import os, sys, tempfile, subprocess; d=tempfile.TemporaryDirectory(); os.chdir(d.name); subprocess.run([sys.executable, '-I', '-m', 'sheetrelink', 'demo', '--out', 'demo'], check=True); os.chdir(tempfile.gettempdir()); d.cleanup()"
+      - name: Require actual baked PDF annotation replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -m pip install pymupdf==1.26.6 pypdfium2==5.13.0
+          python -m pip check
+          python -c "import unittest, fitz; assert fitz.VersionBind == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_annotation_render_option.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 2 and not result.skipped"
