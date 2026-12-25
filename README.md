@@ -161,3 +161,32 @@ Without `pypdf`, the annotation, explicit-label and declared-paper-size tests ca
 The [validation notes](docs/validation.md) separate the synthetic stress run from a public archive replay. To report a problem, include the thresholds, page numbers and a minimal example you are allowed to share. Please keep confidential drawings out of public issues.
 
 [MIT](LICENSE) for the original code and generated demo. Runtime dependencies are installed separately and keep their own licenses, including [pypdfium2 and PDFium](https://pypdfium2.readthedocs.io/en/stable/readme.html#licensing).
+
+### Default-render equality does not establish equality of optional PDF layers
+
+A source-only [optional-content catalog review](examples/optional_content_review.py)
+flags the presence of `/OCProperties` and counts explicit entries in the
+catalog's declared group and default ON/OFF arrays. It does **not** infer
+which layers are effectively visible, or which pages or objects use them.
+
+```sh
+python -m examples.optional_content_review approved.pdf delivered.pdf
+```
+
+Exit 1 requests manual layer review when either catalog declares optional
+content; 0 means no catalog `/OCProperties` was observed, not proof of
+complete PDF content equality or absence of hidden content. Exit 2
+means the metadata review is unavailable. The command reads trusted local
+PDFs, never modifies them, and returns only counts and declared base state
+(not layer names or drawing content).
+
+Actual PyMuPDF 1.26.6 authored four tiny PDFs with identical visible
+base drawing and a distinct red rectangle in one optional-content group.
+Using PDFium 5.13.0 through SheetRelink's actual `read_pdf` and independent
+PyMuPDF rasterization, the two default-OFF drawings produce identical
+rendered pixels despite different intended layer geometry. Independently
+authored default-ON controls reveal the changed rectangles in both
+renderers. Each catalog declares one group; pypdf 6.21.4 reports ON/OFF
+entry counts (0/1 for OFF, 1/0 for ON). Originals are unchanged. This is
+not a claim about arbitrary OCG/OCMD configurations or layer-aware
+engineering comparison, and does not change the main match workflow.
