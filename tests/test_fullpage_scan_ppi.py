@@ -133,3 +133,42 @@ class FullpageScanPpiTest(unittest.TestCase):
                             self.assertEqual(result["status"],
                                              "at_or_above" if unit == "1" else "below")
                         self.assertEqual(path.read_bytes(), before)
+
+    def test_cropping_never_inflates_placed_ppi(self):
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import RectangleObject
+        from examples.fullpage_scan_ppi import audit
+
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            img, base = root / "raster.png", root / "base.pdf"
+            Image.new("RGB", (1800, 1200), (20, 40, 60)).save(img)
+            canvas = Canvas(str(base), pagesize=(720, 360))
+            for placement in ((0, 0, 720, 360), (180, 90, 360, 180),
+                              (190, 90, 350, 180)):
+                canvas.drawImage(str(img), placement[0], placement[1],
+                                 width=placement[2], height=placement[3])
+                canvas.showPage()
+            canvas.save()
+            for index, crop, expected in (
+                (0, (0, 0, 720, 360), ("180", "240", "below")),
+                (0, (180, 90, 540, 270), ("180", "240", "below")),
+                (1, (180, 90, 540, 270), ("360", "480", "at_or_above")),
+                (2, (180, 90, 540, 270), None),
+                (0, (-1, 0, 720, 360), None),
+                (0, (180, 90, 180, 270), None),
+            ):
+                with self.subTest(index=index, crop=crop):
+                    writer = PdfWriter()
+                    page = writer.add_page(PdfReader(base).pages[index])
+                    page.cropbox = RectangleObject(crop)
+                    path = root / "crop.pdf"
+                    writer.write(path)
+                    original = path.read_bytes()
+                    result = audit(path, Fraction(200))["pages"][0]
+                    if expected is None:
+                        self.assertEqual(result["status"], "unmeasured")
+                    else:
+                        self.assertEqual((result["x_ppi"], result["y_ppi"],
+                                          result["status"]), expected)
+                    self.assertEqual(path.read_bytes(), original)

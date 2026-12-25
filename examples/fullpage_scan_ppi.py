@@ -39,8 +39,11 @@ def measure(page, reader):
     except (ValueError, OverflowError) as exc:
         raise Unmeasured("invalid UserUnit") from exc
     require(unit > 0, "UserUnit must be positive")
-    box = box_values(page.mediabox)
-    require(box == box_values(page.cropbox), "different crop and media boxes")
+    media = box_values(page.mediabox)
+    crop = box_values(page.cropbox)
+    require(media[0] <= crop[0] < crop[2] <= media[2]
+            and media[1] <= crop[1] < crop[3] <= media[3],
+            "non-positive crop or crop outside media box")
     require(not page.get("/Annots"), "annotations not inspected")
     contents = page.get_contents()
     require(contents is not None, "no page content")
@@ -67,8 +70,10 @@ def measure(page, reader):
                     and not obj.get("/ImageMask")
                     and "/SMask" not in obj and "/Mask" not in obj,
                     "form, mask or non-image XObject")
-            require((tx, ty, tx + sx, ty + sy) == box,
-                    "image does not exactly cover the declared page")
+            # A crop changes the visible area, not the scale of the raster.
+            # Limit this subset to an image exactly filling media or crop.
+            require((tx, ty, tx + sx, ty + sy) in (media, crop),
+                    "image does not exactly cover the media or visible crop box")
             w, h = (Fraction(str(obj[k])) for k in ("/Width", "/Height"))
             require(w > 0 and h > 0 and w.denominator == h.denominator == 1,
                     "invalid image dimensions")

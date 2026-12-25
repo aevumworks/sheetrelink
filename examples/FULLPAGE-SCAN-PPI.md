@@ -18,7 +18,7 @@ The PDF's original physical placement and raster pixel count determine
 effective PPI along each axis. They do not establish the scanner's actual
 optical resolution, whether the source was upsampled, legibility or
 authenticity. The checker requires a single unmasked image exactly filling
-the media/crop box, positive axis-aligned matrices, positive numeric
+the media box or a valid contained crop box, positive axis-aligned matrices, positive numeric
 UserUnit (default 1), integer quarter-turn page rotation, no annotations,
 vector/text paint, forms, or other unsupported
 operators. It intentionally withholds measurement for mixed or more complex
@@ -108,5 +108,34 @@ display-axis values.
 The independent color split changed from vertical to horizontal on
 quarter-turns. The tests also cover equivalent rotations above 360°
 and negative rotations, and refuse a malformed 45° Rotate value.
-Arbitrary rotation embedded in content matrices, clipping and mixed
-painting remain outside the subset. Original files were not changed.
+Arbitrary rotation embedded in content matrices, content-level clipping
+and mixed painting remain outside the subset. Original files were not changed.
+
+
+## Cropping a scan does not resample it
+
+PDF's [CropBox page entry](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/pdfreference1.6.pdf#page=143)
+defines the visible page region; it does not change the image placement
+matrix. The checker now accepts a positive crop contained within or equal
+to the media box, when one unmasked image fills either box exactly. It
+uses the full placement matrix, not the visible crop dimensions, for PPI.
+A crop outside the media box, zero-area crop, or partially covered
+visible page remains unmeasured. The original painting restrictions
+still apply.
+
+Actual invented 1800 × 1200 raster, MediaBox 720 × 360 points, independently
+inspected and rendered at 72 dpi by MuPDF 1.26.6:
+
+| Placement (points) | Visible page (points) | Effective x/y PPI | Receipt at 200 |
+| --- | --- | --- | --- |
+| 720 × 360 | 720 × 360 | 180 / 240 | Below |
+| 720 × 360, cropped | 360 × 180 | 180 / 240 | Below |
+| 360 × 180, exactly fills crop | 360 × 180 | 360 / 480 | At or above |
+| 350 × 180, 10-point blank margin | 360 × 180 | Not assessed | Unmeasured |
+
+Dividing the full raster pixel count by the smaller visible crop size
+would incorrectly report 360 / 480 in the second row, although MuPDF's
+image placement remains 720 × 360. In the fourth row MuPDF rendered
+a white margin, corroborating the refusal. All cases preserve the
+original PDF bytes. This does not establish optical scanner resolution,
+image legibility or correctness of arbitrary clipped PDFs.
