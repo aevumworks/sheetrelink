@@ -51,3 +51,42 @@ class InternalLinkReviewTests(unittest.TestCase):
                 self.assertNotIn('example.invalid',proc.stdout+proc.stderr)
             self.assertEqual(snapshot,{n:p.read_bytes() for n,p in paths.items()})
             with self.assertRaises(ValueError): compare(paths['approved'],paths['changed'],2)
+
+    def test_native_reordered_pages_use_independently_approved_mapping(self):
+        import pymupdf
+        with TemporaryDirectory() as folder:
+            root=Path(folder);approved=root/'approved.pdf';correct=root/'correct.pdf';wrong=root/'wrong.pdf'
+            # Independently authored identities: original INDEX/A/B, delivered B/INDEX/A.
+            mapping=[2,3,1]
+            for path,labels,source,target in (
+                (approved,['INDEX','SHEET A','SHEET B'],0,1),
+                (correct,['SHEET B','INDEX','SHEET A'],1,2),
+                (wrong,['SHEET B','INDEX','SHEET A'],1,1),
+            ):
+                with pymupdf.open() as doc:
+                    for label in labels:doc.new_page(width=240,height=150).insert_text((20,30),label)
+                    doc[source].insert_link({'kind':pymupdf.LINK_GOTO,'from':pymupdf.Rect(20,10,100,40),
+                                             'page':target,'to':pymupdf.Point(0,0)})
+                    doc.save(path)
+            plan=root/'map.json';plan.write_text(json.dumps(mapping),encoding='utf-8')
+            snapshot={p:p.read_bytes() for p in (approved,correct,wrong,plan)}
+            am,av=read_pdf(approved)
+            for path,code,target in [(correct,0,3),(wrong,1,2)]:
+                m,v=read_pdf(path)
+                self.assertTrue(all(np.array_equal(am[i],m[j-1]) and np.array_equal(av[i],v[j-1])
+                                    for i,j in enumerate(mapping)))
+                with pymupdf.open(path) as doc:
+                    self.assertEqual(doc[1].get_links()[0]['page']+1,target)
+                    self.assertEqual(doc[target-1].get_text().strip(),'SHEET A' if code==0 else 'INDEX')
+                run=subprocess.run([sys.executable,'-m','examples.internal_link_review',str(approved),str(path),
+                                    '--source-page','1','--page-map',str(plan)],capture_output=True,text=True)
+                self.assertEqual(run.returncode,code,run.stderr)
+                received=json.loads(run.stdout)
+                self.assertEqual(received,compare(approved,path,1,mapping))
+                self.assertEqual(received['after_source_page'],2)
+                self.assertEqual(received['links'][0]['expected_after_target_page'],3)
+                self.assertEqual(received['links'][0]['after_target_page'],target)
+            self.assertFalse(compare(approved,correct,1)['matches'])
+            for bad in ([1,1,2],[1,2],[True,2,3],[1,2,4]):
+                with self.assertRaises(ValueError):compare(approved,correct,1,bad)
+            self.assertEqual(snapshot,{p:p.read_bytes() for p in snapshot})

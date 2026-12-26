@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 
-def inventory(path, number):
+def inventory(path, number, *, with_count=False):
     from pypdf import PdfReader
     from pypdf.generic import ArrayObject, IndirectObject
     if not path.is_file() or path.stat().st_size > 32*1024*1024:
@@ -47,33 +47,60 @@ def inventory(path, number):
             if destination is None:
                 raise ValueError('destination page reference unresolved')
             result[key]=destination
-        return result
+        return (result,len(pages)) if with_count else result
 
 
-def compare(before,after,number):
-    a,b=inventory(before,number),inventory(after,number)
+def verify_map(value):
+    if (not isinstance(value,list) or not 1<=len(value)<=1000
+            or any(type(n) is not int for n in value) or set(value)!=set(range(1,len(value)+1))):
+        raise ValueError('page map must be a complete one-based bijection')
+    return value
+
+
+def compare(before,after,number,page_map=None):
+    if page_map is None:
+        a,b=inventory(before,number),inventory(after,number)
+        after_number=number
+    else:
+        mapping=verify_map(page_map)
+        if not 1<=number<=len(mapping):raise ValueError('source page outside page map')
+        after_number=mapping[number-1]
+        a,ac=inventory(before,number,with_count=True)
+        b,bc=inventory(after,after_number,with_count=True)
+        if ac!=len(mapping) or bc!=len(mapping):raise ValueError('page map does not span both documents')
     if not a:
         raise ValueError('reference has no explicit internal links on selected page')
     rows=[]
     for rect in sorted(a.keys()|b.keys()):
         old,new=a.get(rect),b.get(rect)
-        status='extra' if old is None else 'missing' if new is None else 'same' if old==new else 'changed_target_page'
-        rows.append({'rect_pdf_user_space':list(rect),'before_target_page':old,'after_target_page':new,'status':status})
-    return {'scope':'selected_page_explicit_internal_link_target_ordinals','source_page':number,
+        wanted=old if page_map is None or old is None else mapping[old-1]
+        status='extra' if old is None else 'missing' if new is None else 'same' if wanted==new else 'changed_target_page'
+        row={'rect_pdf_user_space':list(rect),'before_target_page':old,'after_target_page':new,'status':status}
+        if page_map is not None:row['expected_after_target_page']=wanted
+        rows.append(row)
+    result={'scope':'selected_page_explicit_internal_link_target_ordinals','source_page':number,
             'matches':all(row['status']=='same' for row in rows),'links':rows}
+    if page_map is not None:result.update(scope='selected_page_internal_links_under_declared_page_map',after_source_page=after_number)
+    return result
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('before',type=Path);p.add_argument('after',type=Path)
-    p.add_argument('--source-page',type=int,required=True,help='one-based PDF page ordinal')
+    p.add_argument('--source-page',type=int,required=True,help='one-based reference PDF page ordinal')
+    p.add_argument('--page-map',type=Path,help='independently approved complete JSON permutation; entry i maps reference page i+1 to received page')
     args=p.parse_args()
     try:
         from pypdf.errors import PdfReadError
     except ImportError:
         p.error('pypdf is required')
     try:
-        result=compare(args.before,args.after,args.source_page)
+        mapping=None
+        if args.page_map is not None:
+            with args.page_map.open('rb') as stream:raw=stream.read(16385)
+            if len(raw)>16384:raise ValueError('page map exceeds byte budget')
+            mapping=verify_map(json.loads(raw.decode('utf-8')))
+        result=compare(args.before,args.after,args.source_page,mapping)
     except (OSError,ValueError,TypeError,AttributeError,KeyError,OverflowError,PdfReadError,RecursionError) as e:
         p.error('internal link review unavailable ('+type(e).__name__+')')
     print(json.dumps(result,ensure_ascii=True,indent=2))

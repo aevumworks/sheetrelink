@@ -302,3 +302,33 @@ never writes either file. Run the native replay with:
 ```sh
 python -m unittest discover -s tests -p test_internal_link_review.py -v
 ```
+
+For a reordered delivery, compare navigation under a separately approved
+one-to-one page correspondence instead of assuming ordinal equality.
+Supply a JSON array whose entry `i-1` gives the received page ordinal
+corresponding to reference page `i`, for example `[2,3,1]`:
+
+```sh
+python -m examples.internal_link_review approved.pdf reordered.pdf --source-page 1 --page-map approved-map.json
+```
+
+The map must be an independently established complete permutation covering
+both documents (up to 1,000 pages). The checker uses it for the source
+page and each approved destination, so an equal raw target ordinal is
+not automatically a match. It refuses incomplete, duplicate or invalid
+maps; it does **not** infer or certify that the supplied correspondence
+is correct. Reordered pages must preserve the link rectangle coordinate
+system for this check; transformed rectangles are reported as missing
+or extra, not automatically aligned.
+
+Actual independent PyMuPDF and PDFium replay: reference pages INDEX/A/B,
+received B/INDEX/A, with approved map `[2,3,1]`. The corresponding rendered
+pages were pixel-identical. Reference INDEX page 1 links to A page 2.
+The correct reordered INDEX page 2 links to A page 3; a stale target
+ordinal 2 instead links back to INDEX. Native PyMuPDF reports those
+actual destinations; the pypdf review matches the correct reordered link
+and detects the stale target. Without the map, the correct file's
+reordered source page would be judged missing. All three PDF inputs
+and the map remain unchanged. This is a synthetic digital-document
+comparison, not engineering verification, a viewer navigation guarantee,
+or automatic approval of SheetRelink's page-matching suggestions.
