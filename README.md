@@ -253,6 +253,46 @@ declared/decoded bytes; these are review bounds, not a hard parser memory
 cap. Do not use with hostile PDFs. Attachments are never written to disk
 or executed.
 
+### Check document-level and page-level attachments on the same PDF snapshots
+
+For a trusted evidence package, the two attachment locations are distinct
+requirements. Use one receipt to compare both against the same captured
+local bytes:
+
+```sh
+python -m examples.attachment_delivery_review approved.pdf received.pdf --check catalog --check page
+```
+
+Each scope must be selected explicitly, and the JSON lists unchecked scopes.
+The two input snapshot SHA-256 values identify the reviewed versions.
+In an actual PyMuPDF 1.26.6 / pypdf 6.21.4 fixture, the original has a
+catalog JSON attachment and a page annotation JSON attachment. The first
+two pages have identical annotation-free pixels in all candidates.
+
+| Received candidate | Catalog | Page | Exit |
+| --- | --- | --- | ---: |
+| Unchanged control | match | match | 0 |
+| Catalog bytes changed | different | match | 1 |
+| Page attachment bytes changed | match | different | 1 |
+| Catalog payload moved to a page annotation | different | different | 1 |
+| Catalog changed, page count exceeds explicit bound | different | unavailable | 2 |
+
+An unavailable scope does not hide a detected change in the other.
+Running only the page check matches the catalog-only change, explicitly
+reporting the catalog as unchecked. The combined helper copies at most
+32 MiB per trusted, quiet PDF to private temporary files and does not
+alter the source. Its scope is the existing two PyMuPDF inventories, not
+every associated-file reference, attachment authenticity, page alignment,
+PDF integrity or engineering approval. The component limits and
+non-hostile input requirement still apply. Filenames and digests remain
+local; no attachment payload is extracted to disk or executed.
+
+Reproduce with the pinned optional PDF dependencies:
+
+```sh
+python -m unittest discover -s tests -p test_attachment_delivery_review.py -v
+```
+
 ### PDF text-widget value and rendered appearance are separate evidence
 
 The default SheetRelink raster matching path does not initialize the
