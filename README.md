@@ -333,3 +333,54 @@ reordered source page would be judged missing. All three PDF inputs
 and the map remain unchanged. This is a synthetic digital-document
 comparison, not engineering verification, a viewer navigation guarantee,
 or automatic approval of SheetRelink's page-matching suggestions.
+
+### Screen and PDFium printing-flag rasters are separate evidence
+
+A PDF annotation may be visible on screen but omitted from the
+printing-flag raster, or vice versa. The read-only companion compares
+one explicitly selected physical page from each file under both native
+PDFium rendering modes:
+
+```sh
+python -m examples.pdf_annotation_print_review approved.pdf received.pdf \
+  --reference-page 1 --delivered-page 1 --scope both
+```
+
+Use `--scope screen` or `--scope printing` when the intended evidence
+is that mode alone. The receipt independently reports all four
+pair comparisons (screen/printing, annotations enabled/disabled)
+and each file's annotation-enabled versus annotation-disabled
+pixel difference within the same mode. Exit 0 means selected raster
+scope matches, 1 differs, 2 unavailable. Annotations-disabled
+comparisons are diagnostics, not mandatory input validation.
+
+Actual PDFium 5.13.0 (engine 153.0.7999.0), one 100×100 synthetic page
+with an identical red rectangle annotation; four PDFs written by
+PyMuPDF 1.26.6 differ only in the selected annotation flag controls.
+pypdf independently reads those flags and identical decoded page
+content streams. Native PDFium's screen and `FPDF_PRINTING` rasters
+at the same nominal 72 DPI gave:
+
+| Stored annotation flags | Screen red rectangle | Printing-flag red rectangle |
+| --- | --- | --- |
+| 0 | Yes | No |
+| Print (4) | Yes | Yes |
+| NoView (32) | No | No |
+| Print + NoView (36) | No | Yes |
+
+All four annotation-disabled controls match within each render mode.
+For instance, flags 0→4 preserve the screen raster but change
+the printing-flag raster; flags 4→36 do the opposite.
+Original bytes remain unchanged.
+
+```sh
+python -m unittest discover -s tests -p test_pdf_annotation_print_review.py -v
+```
+
+Trusted PDF inputs ≤32 MiB, up to 1,000 pages per document, selected
+page dimensions ≤2048 PDFium units, disabled form rendering, one
+nominal 72-DPI RGB snapshot in each mode, report only pixel counts.
+This does not print, sign, verify legal signature validity, establish
+physical scale, determine real printer output, infer which annotation
+caused a raster difference, or certify a drawing. PDF page contents
+and viewer/engine behavior beyond the tested modes may differ.
