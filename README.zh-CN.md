@@ -76,3 +76,19 @@ python -m sheetrelink match "旧版图纸.pdf" "新版图纸.pdf" --out results
 ### 可选：忽略单独的 PDF 批注
 
 使用 `--ignore-pdf-annotations`，可在匹配及预览缩略图中排除 PDFium 的独立批注渲染，JSON 和预览 PDF 将注明此设置。默认仍包含批注。已合并进原始图纸内容的标记不会被移除，也不是通用图层过滤器。两个相同底图加不同的大面积标记的合成实验中，默认匹配出了两对；关闭批注后两对均保留人工复核。请以原始 PDF 为准。
+
+### 图面像素一致不代表文档内附件一致
+
+当前源码的可选工具核对可信小型 PDF 中 PyMuPDF 文档级嵌入文件的
+名称、文件名字段和解码后字节摘要，不把附件写到磁盘，也不修改 PDF。
+
+```sh
+python -m pip install pymupdf==1.26.6
+python -m examples.catalog_attachment_review approved.pdf received.pdf
+```
+
+原生合成复现：五个 PDF 在 PDFium 与 PyMuPDF 中的图面像素相同，
+pypdf 独立读出了等长的不同附件字节。附件一致返回 0，字节、名称
+变化或缺失返回 1，无法读取返回 2。不覆盖附件注释、所有关联文件、
+数字签章或其他隐藏内容；空清单不代表 PDF 完全无附件。限制并非
+解压内存硬上限，仅面向可信小型文档，不作审图、测量或安全认证。

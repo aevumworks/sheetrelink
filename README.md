@@ -190,3 +190,33 @@ renderers. Each catalog declares one group; pypdf 6.21.4 reports ON/OFF
 entry counts (0/1 for OFF, 1/0 for ON). Originals are unchanged. This is
 not a claim about arbitrary OCG/OCMD configurations or layer-aware
 engineering comparison, and does not change the main match workflow.
+
+### Visible drawing equality does not establish document attachment equality
+
+For **trusted, small local PDFs** with document-level embedded files
+(such as a supplementary data file), the optional source-tree review
+compares the embedded entry name, filename fields and decoded byte digest.
+It does not open or execute the attached file, write it to disk, or change
+either PDF.
+
+```sh
+python -m pip install pymupdf==1.26.6
+python -m examples.catalog_attachment_review approved.pdf received.pdf
+```
+
+In a synthetic native test, both PDFium 5.13.0 through SheetRelink's
+actual matcher input path and PyMuPDF 1.26.6 rendered five PDFs identically.
+Independent pypdf 6.21.4 read the original and changed embedded payloads
+(`{}` versus `[]`, both two bytes). The review returned 0 for an unchanged
+attachment, 1 for changed bytes, changed filename, or removed attachment,
+and 2 for an unreadable PDF. Source bytes remained unchanged.
+
+This checks only PyMuPDF's document-level embedded-file inventory; it
+does not enumerate every PDF associated-file reference, annotation
+attachment, portfolio property, link, signature or hidden drawing
+object. Empty inventories are not proof of absence elsewhere in the
+PDF. The helper refuses ambiguous names, more than 32 entries, PDFs
+larger than 32 MiB and declared/observed totals exceeding 16 MiB.
+These are acceptance bounds, not a hard decompression memory cap:
+do not use this pilot for hostile PDFs. The visual matcher remains
+unchanged, and no certified measurement or document approval is implied.
