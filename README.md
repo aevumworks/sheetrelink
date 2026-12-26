@@ -122,6 +122,7 @@ exports conservative literal page-label candidates and abstains on
 reader-generated page numbers; these are manual review clues only.
 The optional [accepted-link label audit](examples/ACCEPTED-LABEL-AUDIT.md)
 flags repeated, inconsistent or incomplete labels even on accepted pairs.
+The [font Unicode mapping and paint-mode replay](examples/TEXT-PAINT-REVIEW.md#painted-glyphs-and-extracted-unicode-are-also-different-evidence) demonstrates that three extractors can agree on a changed logical label while two renderers still produce identical pixels. Treat visible and searchable labels as separate review evidence.
 
 The optional [full-page scan placed-PPI check](examples/FULLPAGE-SCAN-PPI.md)
 measures one raster image's exact effective resolution in a narrowly

@@ -407,6 +407,6 @@ link equivalence of the real permuted run. This is a controlled order
 stress test, not a production accuracy estimate. The public results
 contain aggregate metadata only, not the drawings or signed download URLs.
 
-- [Text paint-mode review](TEXT-PAINT-REVIEW.md): actual dual-renderer controls distinguish extractable sheet text from proof of final visual appearance.
+- [Text paint-mode review](TEXT-PAINT-REVIEW.md): actual dual-renderer controls distinguish extractable sheet text from proof of final visual appearance, including font Unicode mapping that changes extraction without changing pixels.
 
 - [Explicit TrimBox margin review](TRIM-BOX-REVIEW.md): identical default previews and paper size can hide changed declared trim margins.

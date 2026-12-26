@@ -53,3 +53,29 @@ python -m unittest discover -s tests -p test_text_paint_review.py -v
 The native test uses PyMuPDF 1.26.6 and PDFium, verifies each renderer's
 bytes independently, checks the two extractors, and verifies that the
 review command leaves the inputs unchanged.
+
+## Painted glyphs and extracted Unicode are also different evidence
+
+Even when a text operation has positive fill opacity, its extracted
+Unicode depends on font character mapping. An independent native synthetic
+comparison used one invented Helvetica label S-101. Two controls added
+explicit font Unicode maps, one retaining the label and the other reporting
+a different logical string. All three had identical decoded page content
+streams; the two native renderers produced byte-identical pixels within
+each renderer. The three text extractors (pypdf 6.21.4, MuPDF 1.26.6 and
+PDFium 5.13.0) agreed on the following extracted labels:
+
+| Synthetic variant | Visible glyphs (same raster as baseline) | Extracted text | Positive paint-mode candidate |
+| --- | --- | --- | --- |
+| Original | S-101 | S-101 | S-101 |
+| Equivalent Unicode map | S-101 | S-101 | S-101 |
+| Different Unicode map | S-101 | S-999 | S-999 |
+
+The last control shows that independent extractors agreeing on a label,
+and even a positive paint-mode trace, do not certify the visible glyph
+identity. A raster match does not certify unchanged extractable text.
+Use a human-verified visible label (or independent validated OCR evidence)
+and an explicit receipt for the required searchable label separately.
+The read-only helper remains a diagnostic; it changes no PDF and
+does not resolve font glyph semantics. The native regression uses
+fictional data only, not real plans or signed documents.
