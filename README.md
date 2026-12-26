@@ -313,6 +313,9 @@ corresponding to reference page `i`, for example `[2,3,1]`:
 python -m examples.internal_link_review approved.pdf reordered.pdf --source-page 1 --page-map approved-map.json
 ```
 
+For document-level bookmark trees, the [bookmark destination review](examples/BOOKMARK-DESTINATION-REVIEW.md) checks ordered title, hierarchy level and local target pages, including an explicitly approved reorder map. Identical pages and bookmark titles alone can hide changed target pages.
+
+
 The map must be an independently established complete permutation covering
 both documents (up to 1,000 pages). The checker uses it for the source
 page and each approved destination, so an equal raw target ordinal is
