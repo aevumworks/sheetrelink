@@ -404,3 +404,5 @@ The common-subset visual count is derived from the confirmed physical
 link equivalence of the real permuted run. This is a controlled order
 stress test, not a production accuracy estimate. The public results
 contain aggregate metadata only, not the drawings or signed download URLs.
+
+- [Text paint-mode review](TEXT-PAINT-REVIEW.md): actual dual-renderer controls distinguish extractable sheet text from proof of final visual appearance.
