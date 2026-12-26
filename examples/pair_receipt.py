@@ -45,8 +45,18 @@ def run(before, after, folder, *, min_score=None, min_gap=None, ignore_pdf_annot
         handle.write("\n")
 
 
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON member in receipt: {key!r}")
+        result[key] = value
+    return result
+
+
 def verify(before, after, folder):
-    saved = json.loads((folder / "receipt.json").read_text(encoding="utf-8"))
+    saved = json.loads((folder / "receipt.json").read_text(encoding="utf-8"),
+                       object_pairs_hook=unique_json_object)
     paths = {"before": before, "after": after,
              **{role: folder / role for role in REPORTS}}
     if not isinstance(saved, dict) or type(saved.get("schema")) is not int or saved["schema"] != 1:

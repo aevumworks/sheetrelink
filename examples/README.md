@@ -90,6 +90,8 @@ It compares SHA-256 checksums of both input roles before and after the
 run and writes `receipt.json` only after a successful run with matching
 checksums. Verification checks both inputs and all three report files.
 Renaming or moving a byte-identical input does not invalidate the receipt.
+Receipts containing duplicate JSON object members are rejected rather
+than choosing the first or last digest for an ambiguous role.
 Exit status 0 means exact file bytes agree, 1 means a digest differs,
 and 2 means verification could not be completed (e.g., a missing file).
 If the run fails or the input changes, discard the incomplete output

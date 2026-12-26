@@ -97,6 +97,32 @@ class PairReceiptTests(unittest.TestCase):
             self.assertEqual(cli("run", old, new, invalid, "--min-gap", "0").returncode, 2)
             self.assertFalse((invalid / "receipt.json").exists())
 
+    def test_ambiguous_receipt_members_rejected_before_byte_match(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            old, new = example(folder)
+            results = folder / "results"
+            completed = cli("run", old, new, results)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            receipt = results / "receipt.json"
+            original = receipt.read_text(encoding="utf-8")
+            variants = (
+                original.replace('"schema":', '"schema": 2, "schema":', 1),
+                original.replace('"sha256":', '"sha256": {}, "sha256":', 1),
+                original.replace('"before":', '"before": "' + "0" * 64 + '", "before":', 1),
+                original.replace('"before":', r'"b\u0065fore": "' + "0" * 64 + '", "before":', 1),
+                original.replace('"schema": 1', '"schema": 1, "schema": 1', 1),
+            )
+            for variant in variants:
+                with self.subTest(variant=variant):
+                    receipt.write_text(variant, encoding="utf-8")
+                    observed = cli("verify", old, new, results)
+                    self.assertEqual(observed.returncode, 2)
+                    self.assertIn("Duplicate JSON member", observed.stderr)
+                    self.assertNotIn("Exact bytes match", observed.stdout)
+            receipt.write_text(original, encoding="utf-8")
+            self.assertEqual(cli("verify", old, new, results).returncode, 0)
+
     def test_failed_match_has_no_receipt(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
