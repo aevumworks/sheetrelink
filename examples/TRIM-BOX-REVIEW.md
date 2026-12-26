@@ -37,3 +37,19 @@ anything. Unsupported or out-of-bounds declarations are unavailable.
 
 Native replay:
 `python -m unittest discover -s tests -p test_trim_box_review.py -v`.
+
+## End-to-end receipt and reordering replay
+
+Run from the source checkout:
+```sh
+python -m examples.trim_box_pair_replay
+```
+
+The replay creates three fictional sheets using the repository's existing demo
+generator, reorders them, and changes only the optional trim declarations.
+The actual matcher accepts 1→2, 2→3, 3→1; the three corresponding decoded
+pixel hashes match exactly. The byte receipt and paper-size review both exit
+0, but trim review exits 1 (changed margin, unavailable declaration, same).
+Both input file hashes remain unchanged. Two separate fresh executions
+produced identical aggregate JSON. This is a controlled local experiment,
+not a field-data accuracy claim or approval of a printing process.
