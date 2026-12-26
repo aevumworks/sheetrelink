@@ -220,3 +220,43 @@ larger than 32 MiB and declared/observed totals exceeding 16 MiB.
 These are acceptance bounds, not a hard decompression memory cap:
 do not use this pilot for hostile PDFs. The visual matcher remains
 unchanged, and no certified measurement or document approval is implied.
+
+### PDF text-widget value and rendered appearance are separate evidence
+
+The default SheetRelink raster matching path does not initialize the
+PDFium form environment. It pairs drawing content, not form state.
+Even a renderer that draws form widgets can show an unchanged appearance
+when the PDF's stored text-widget value differs.
+
+For trusted small local PDFs, the optional source helper compares the
+reported text value of an explicitly named widget without printing the
+value or modifying either document:
+
+```sh
+python -m examples.text_widget_review approved.pdf received.pdf --field note
+```
+
+Native PyMuPDF 1.26.6 produced an invented text widget with an initial
+value OLD, a variant changing only its stored /V to NEW, and a variant
+regenerating the widget appearance for NEW. pypdf 6.21.4 independently
+observed the field values. The actual SheetRelink PDFium 5.13.0 input
+maps and previews matched all three. Explicitly initializing PDFium's
+form environment, and independently using PyMuPDF's page pixmap,
+both showed this distinction:
+
+| Invented variant | Stored text | Form-rendered pixels versus original | Text-widget receipt |
+| --- | --- | --- | --- |
+| Original | OLD | identical | 0 |
+| Changed /V only | NEW | identical | 1 |
+| Updated appearance | NEW | different | 1 |
+
+An additionally removed widget returns 1; a requested reference widget
+that cannot be found returns 2. Comparisons are scoped to explicitly
+selected unique text-widget names (up to 32), and return just field names
+and statuses. Other field types, duplicates, unavailable values and
+unreadable input are not accepted; unselected fields are not reviewed.
+The trusted local pilot caps source bytes, pages and widget count but
+does not promise resource limits for hostile PDFs. It is not a form
+appearance validation or proof every field is represented, does not
+evaluate XFA/JavaScript or validate digital signatures, and is not a
+document approval or measurement service. No PDF is edited.
