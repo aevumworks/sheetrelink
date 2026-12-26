@@ -260,3 +260,45 @@ does not promise resource limits for hostile PDFs. It is not a form
 appearance validation or proof every field is represented, does not
 evaluate XFA/JavaScript or validate digital signatures, and is not a
 document approval or measurement service. No PDF is edited.
+
+### Same visible sheet, different internal cross-reference
+
+A printed index or drawing callout may link to a different PDF page while
+all rendered pages remain byte-identical. This source-only, read-only
+example compares ordinary explicit local PDF page destinations at the
+reported link rectangles on one independently selected source page:
+
+```sh
+python -m examples.internal_link_review approved.pdf received.pdf --source-page 1
+```
+
+In a synthetic three-page index, with PyMuPDF 1.26.6 and pypdf 6.21.4,
+we created four variants without changing any page content: a link to
+page 2, a link to page 3, no link, and an unsupported URI link. All four
+had identical default SheetRelink/PDFium and independent PyMuPDF pixel
+outputs; native PyMuPDF reported the different page destinations. The
+pypdf review resolved each indirect destination page object independently:
+
+| Variant | Pixel equality | Target-page review |
+| --- | --- | --- |
+| Approved page 2 link | Same | 0, match |
+| Page 3 link in same rectangle | Same | 1, changed target page |
+| Link removed | Same | 1, missing |
+| URI instead of local page link | Same | 2, review unavailable |
+
+The source page and target pages are **one-based ordinals**, not
+persistent sheet identities; reorderings may legitimately change them.
+Review only when the accepted page order is independently established.
+The checker matches unique `Rect` coordinates as reported by pypdf in
+PDF user space, not physical dimensions; it reports extra, missing or
+changed ordinal links. It supports explicit internal destination arrays
+in `/Dest` or `/A /GoTo` only, refuses ambiguous or unsupported link types
+on the selected page and requires at least one approved link. It does
+not compare destination zoom/location, validate other actions, follow
+links, judge engineering content, or certify navigation behavior in an
+arbitrary viewer. The example accepts trusted local bounded PDFs and
+never writes either file. Run the native replay with:
+
+```sh
+python -m unittest discover -s tests -p test_internal_link_review.py -v
+```

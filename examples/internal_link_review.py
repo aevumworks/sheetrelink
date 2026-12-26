@@ -1,0 +1,84 @@
+"""Review explicit internal PDF link target page ordinals on a selected source page."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+
+def inventory(path, number):
+    from pypdf import PdfReader
+    from pypdf.generic import ArrayObject, IndirectObject
+    if not path.is_file() or path.stat().st_size > 32*1024*1024:
+        raise ValueError('expected a trusted PDF of at most 32 MiB')
+    with path.open('rb') as f:
+        reader=PdfReader(f,strict=True)
+        if reader.is_encrypted or not 1<=len(reader.pages)<=1000 or not 1<=number<=len(reader.pages):
+            raise ValueError('accessible bounded PDF and valid source page required')
+        pages={}
+        for i,page in enumerate(reader.pages,1):
+            ref=page.indirect_reference
+            if not isinstance(ref,IndirectObject) or (ref.idnum,ref.generation) in pages:
+                raise ValueError('page identity unavailable or ambiguous')
+            pages[ref.idnum,ref.generation]=i
+        annotations=reader.pages[number-1].get('/Annots',[])
+        annotations=annotations.get_object() if hasattr(annotations,'get_object') else annotations
+        if len(annotations)>10000:
+            raise ValueError('annotation count exceeds review budget')
+        result={}
+        for ref in annotations:
+            ann=ref.get_object()
+            if ann.get('/Subtype')!='/Link':
+                continue
+            rect=ann.get('/Rect');rect=rect.get_object() if rect is not None else None
+            if not isinstance(rect,ArrayObject) or len(rect)!=4:
+                raise ValueError('link rectangle unavailable')
+            key=tuple(float(x) for x in rect)
+            if not all(math.isfinite(x) for x in key) or key in result or key[0]>=key[2] or key[1]>=key[3]:
+                raise ValueError('unsupported or ambiguous link region')
+            if '/Dest' in ann and '/A' not in ann:
+                dest=ann['/Dest']
+            elif '/A' in ann and '/Dest' not in ann and ann['/A'].get('/S')=='/GoTo':
+                dest=ann['/A'].get('/D')
+            else:
+                raise ValueError('selected page includes unsupported link action')
+            if not isinstance(dest,ArrayObject) or len(dest)<2 or not isinstance(dest[0],IndirectObject):
+                raise ValueError('explicit local page destination required')
+            destination=pages.get((dest[0].idnum,dest[0].generation))
+            if destination is None:
+                raise ValueError('destination page reference unresolved')
+            result[key]=destination
+        return result
+
+
+def compare(before,after,number):
+    a,b=inventory(before,number),inventory(after,number)
+    if not a:
+        raise ValueError('reference has no explicit internal links on selected page')
+    rows=[]
+    for rect in sorted(a.keys()|b.keys()):
+        old,new=a.get(rect),b.get(rect)
+        status='extra' if old is None else 'missing' if new is None else 'same' if old==new else 'changed_target_page'
+        rows.append({'rect_pdf_user_space':list(rect),'before_target_page':old,'after_target_page':new,'status':status})
+    return {'scope':'selected_page_explicit_internal_link_target_ordinals','source_page':number,
+            'matches':all(row['status']=='same' for row in rows),'links':rows}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('before',type=Path);p.add_argument('after',type=Path)
+    p.add_argument('--source-page',type=int,required=True,help='one-based PDF page ordinal')
+    args=p.parse_args()
+    try:
+        from pypdf.errors import PdfReadError
+    except ImportError:
+        p.error('pypdf is required')
+    try:
+        result=compare(args.before,args.after,args.source_page)
+    except (OSError,ValueError,TypeError,AttributeError,KeyError,OverflowError,PdfReadError,RecursionError) as e:
+        p.error('internal link review unavailable ('+type(e).__name__+')')
+    print(json.dumps(result,ensure_ascii=True,indent=2))
+    return int(not result['matches'])
+
+
+if __name__=='__main__':
+    raise SystemExit(main())
