@@ -222,6 +222,37 @@ These are acceptance bounds, not a hard decompression memory cap:
 do not use this pilot for hostile PDFs. The visual matcher remains
 unchanged, and no certified measurement or document approval is implied.
 
+### A PDF page attachment can change without changing its icon or drawing
+
+A file attachment annotation is separate from the document-level embedded
+file catalog. Review the stored filename reported by PyMuPDF, decoded
+payload digest, page ordinal, exact annotation rectangle and multiplicity
+for trusted small local PDFs:
+
+```sh
+python -m examples.page_attachment_review approved.pdf received.pdf
+```
+
+A native two-page fixture with PyMuPDF 1.26.6 and independent pypdf 6.21.4
+shows that replacing the attached two bytes `{}` with `[]` preserves both
+page pixels and the rendered attachment icon. Moving the same bytes to
+page 2, removing the annotation or adding a second identical annotation
+also preserves all annotation-free page pixels. All six document-level
+catalog inventories were empty. The page-attachment receipt matched the
+unchanged control and detected every changed case, including duplicates
+and the move with the same payload digest. Source bytes remained unchanged.
+
+Exit 0 matches this explicit scope; 1 differs; 2 is unavailable. Reports
+contain filenames, page positions and hashes, not attachment content.
+This is a multiset of observed annotations, not a general PDF associated
+file or portfolio audit, not a visual approval, and not a page-realignment
+algorithm. The reader compares exact page-coordinate rectangles as
+reported by PyMuPDF, not annotation appearance or access behavior.
+Limits: 32 MiB input, 256 pages, 32 file attachments and 16 MiB total
+declared/decoded bytes; these are review bounds, not a hard parser memory
+cap. Do not use with hostile PDFs. Attachments are never written to disk
+or executed.
+
 ### PDF text-widget value and rendered appearance are separate evidence
 
 The default SheetRelink raster matching path does not initialize the
