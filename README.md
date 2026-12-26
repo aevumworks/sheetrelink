@@ -295,7 +295,7 @@ PDF user space, not physical dimensions; it reports extra, missing or
 changed ordinal links. It supports explicit internal destination arrays
 in `/Dest` or `/A /GoTo` only, refuses ambiguous or unsupported link types
 on the selected page and requires at least one approved link. It does
-not compare destination zoom/location, validate other actions, follow
+not compare destination zoom/location by default, validate other actions, follow
 links, judge engineering content, or certify navigation behavior in an
 arbitrary viewer. The example accepts trusted local bounded PDFs and
 never writes either file. Run the native replay with:
@@ -336,6 +336,37 @@ reordered source page would be judged missing. All three PDF inputs
 and the map remain unchanged. This is a synthetic digital-document
 comparison, not engineering verification, a viewer navigation guarantee,
 or automatic approval of SheetRelink's page-matching suggestions.
+
+### Same target page, different explicit destination view
+
+Use the optional view check when the destination coordinates are also part
+of the independently approved handoff:
+
+```sh
+python -m examples.internal_link_review approved.pdf received.pdf --source-page 1 --compare-view
+```
+
+A separate native PyMuPDF 1.26.6 / pypdf 6.21.4 fixture holds source link
+rectangle, target page and both page rasters constant. Actual stored
+PDF `/XYZ` values (PDF user space) differ:
+
+| Candidate | Actual stored x, y, zoom | Page-only exit | With view check |
+| --- | --- | ---: | ---: |
+| Approved | 10, 130, 1.5 | 0 | 0 |
+| Changed location | 30, 110, 1.5 | 0 | 1 |
+| Changed zoom only | 10, 130, 2 | 0 | 1 |
+
+PyMuPDF's resolved target points agree with the authored locations
+(the fixture uses top-origin points 10,20 and 30,40); its high-level
+`get_links()` reported zoom 0.0 in the actual initial replay despite the
+stored pypdf destination values 1.5 and 2. The new option compares the
+parsed destination array's mode and finite numeric/null parameters, not
+a viewer's effective zoom, actual click, or a physical measurement.
+The supported explicit modes are XYZ, Fit/FitB, FitH/FitBH, FitV/FitBV,
+and FitR with the expected operand count. Unknown modes or unsupported
+parameters make the view review unavailable. Page mapping only remaps
+page ordinals; the destination coordinate frame must be independently
+consistent. The old default output and behavior remain unchanged.
 
 ### Screen and PDFium printing-flag rasters are separate evidence
 

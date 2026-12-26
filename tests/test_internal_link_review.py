@@ -52,6 +52,51 @@ class InternalLinkReviewTests(unittest.TestCase):
             self.assertEqual(snapshot,{n:p.read_bytes() for n,p in paths.items()})
             with self.assertRaises(ValueError): compare(paths['approved'],paths['changed'],2)
 
+    def test_native_same_target_page_different_destination_view(self):
+        import pymupdf
+        from pypdf import PdfReader
+        from pypdf.generic import NameObject, NullObject, NumberObject
+        from examples.internal_link_review import view_signature
+        self.assertEqual(view_signature([None,NameObject("/XYZ"),NullObject(),
+                                         NumberObject(0),NullObject()]),
+                         {"mode":"/XYZ","parameters":[None,0.0,None]})
+        for bad in ([None,NameObject("/NoSuchMode")],
+                    [None,NameObject("/XYZ"),NumberObject(1)],
+                    [None,NameObject("/FitR"),NullObject(),NumberObject(0),NumberObject(1),NumberObject(1)]):
+            with self.assertRaises(ValueError):view_signature(bad)
+        with TemporaryDirectory() as folder:
+            root=Path(folder)
+            cases=[("approved",(10,20),1.5),("position",(30,40),1.5),
+                   ("zoom",(10,20),2)]
+            paths={}
+            for name,point,zoom in cases:
+                path=paths[name]=root/(name+".pdf")
+                with pymupdf.open() as doc:
+                    for label in ("INDEX","DETAIL"):
+                        doc.new_page(width=240,height=150).insert_text((20,30),label)
+                    doc[0].insert_link({"kind":pymupdf.LINK_GOTO,
+                                       "from":pymupdf.Rect(20,10,100,40),"page":1,
+                                       "to":pymupdf.Point(*point),"zoom":zoom})
+                    doc.save(path)
+                reader=PdfReader(path)
+                dest=reader.pages[0]["/Annots"][0].get_object()["/A"]["/D"]
+                self.assertEqual([str(dest[1]),*[float(x) for x in dest[2:]]],
+                                 ["/XYZ",float(point[0]),150-point[1],zoom])
+                with pymupdf.open(path) as doc, pymupdf.open(paths["approved"]) as approved:
+                    self.assertTrue(all(a.get_pixmap().samples==b.get_pixmap().samples
+                                        for a,b in zip(approved,doc)))
+                    actual=doc[0].get_links()[0]
+                    self.assertEqual(actual["page"],1)
+                    self.assertEqual(tuple(actual["to"]),point)
+                self.assertTrue(compare(paths["approved"],path,1)["matches"])
+                proc=subprocess.run([sys.executable,"-m","examples.internal_link_review",
+                                     str(paths["approved"]),str(path),"--source-page","1","--compare-view"],
+                                    capture_output=True,text=True)
+                self.assertEqual(proc.returncode,int(name!="approved"),proc.stderr)
+                row=json.loads(proc.stdout)["links"][0]
+                self.assertEqual(row["after_view"]["parameters"],[float(point[0]),150-point[1],zoom])
+                self.assertEqual(row["status"],"same" if name=="approved" else "changed_destination_view")
+
     def test_native_reordered_pages_use_independently_approved_mapping(self):
         import pymupdf
         with TemporaryDirectory() as folder:
