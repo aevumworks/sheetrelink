@@ -80,3 +80,37 @@ This does not check zoom/fit parameters, quadrilateral geometry, other
 annotation types, signatures, interactive behavior, higher-resolution
 paint or document authenticity. It is neither a repair method nor a
 certificate of completeness for arbitrary PDFs.
+
+## Accept without sending the original source PDFs to the reviewer
+
+An independent approver can capture the expected page raster digests,
+ordered bookmark title digests/hierarchy/target pages, local link
+rectangles and target pages, and source ID per output page before
+delivery. The contract is derived from the source set, **not** from the
+candidate merge. The original manifest and every source PDF must still
+match their pins at capture.
+
+```sh
+python -B -m examples.pdf_merge_navigation_contract capture approved.json approved-directory --require-manifest-sha256 MANIFEST_HEX --out navigation.json
+python -B -m examples.pdf_merge_navigation_contract verify navigation.json merged.pdf --require-contract-sha256 NAVIGATION_HEX
+```
+
+The capture prints the exact contract SHA-256 and creates the file
+exclusively; retain this pin independently. The reviewer needs only the
+contract and the merged PDF. The contract specifies the MuPDF version
+used for the reference page rasters; a different version is unavailable
+rather than silently accepted. Even with the same version, different
+rendering environments/fonts can cause mismatches. This is deliberately
+an exact raster receipt, not a perceptual similarity test. The original
+source paths, bookmark titles and page pixels are not copied into the
+contract. It still exposes source IDs, link geometry, page counts, and
+equality fingerprints. Hashes are not encryption or anonymization.
+
+The native test captures from the same-name source documents and
+physically archives the entire source directory and the original manifest.
+The namespaced merge passes while the colliding merge fails, producing
+the exact same report as direct verification with the original inputs.
+A wrong contract pin or existing output is refused, and an invalid
+renderer/version or target page cannot be accepted. No source document
+is rewritten. The existing whole-document/local-navigation scope and
+limitations apply unchanged.

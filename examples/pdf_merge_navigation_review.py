@@ -165,7 +165,7 @@ def inventory(raw):
     return {"page_count":len(pages),"rendered":rendered,"outline":outline,"links":sorted(links)}
 
 
-def review(plan, source_root, candidate):
+def expected_sources(plan, source_root, candidate=None):
     source_root=Path(source_root).resolve(strict=True)
     source_cache={}
     baseline=[];outline=[];links=[];owners=[]
@@ -177,7 +177,7 @@ def review(plan, source_root, candidate):
             if path.is_symlink() or getattr(path,"is_junction",lambda:False)():
                 raise ValueError("linked source path forbidden")
         path=path.resolve(strict=True)
-        if not path.is_relative_to(source_root) or path==Path(candidate).resolve():
+        if not path.is_relative_to(source_root) or (candidate is not None and path==Path(candidate).resolve()):
             raise ValueError("unsafe source path")
         raw=bounded(path)
         if digest(raw)!=row["sha256"]:raise ValueError("source hash mismatch")
@@ -185,12 +185,20 @@ def review(plan, source_root, candidate):
         doc=source_cache[row["sha256"]]
         if offset+doc["page_count"]>MAX_PAGES:raise ValueError("total source page budget")
         baseline.extend(doc["rendered"])
-        outline.extend((level,title,target+offset) for level,title,target in doc["outline"])
+        outline.extend((level,digest(title.encode("utf8")),target+offset) for level,title,target in doc["outline"])
         links.extend((page+offset,box,target+offset) for page,box,target in doc["links"])
         owners.extend([row["id"]]*doc["page_count"])
         offset+=doc["page_count"]
-    result=inventory(bounded(candidate))
     if not outline and not links:raise ValueError("approved navigation required")
+    if len(outline)>10000 or len(links)>10000:raise ValueError("source navigation budget")
+    return {"rendered":baseline,"outline":outline,"links":sorted(links),"owners":owners}
+
+
+def compare_expected(expected, raw_candidate):
+    baseline,outline,links,owners=(expected[k] for k in ("rendered","outline","links","owners"))
+    offset=len(baseline)
+    result=inventory(raw_candidate)
+    result["outline"]=[(level,digest(title.encode("utf8")),target) for level,title,target in result["outline"]]
     image_match=baseline==result["rendered"]
     bookmark_match=outline==result["outline"]
     link_match=sorted(links)==result["links"]
@@ -217,6 +225,11 @@ def review(plan, source_root, candidate):
             "bookmarks_match":bookmark_match,"bookmark_differences":bookmark_rows,
             "links_match":link_match,"link_differences":link_rows,
             "scope":"whole-document-concatenation-local-navigation-and-72dpi-page-render"}
+
+
+def review(plan, source_root, candidate):
+    expected=expected_sources(plan, source_root, candidate)
+    return compare_expected(expected,bounded(candidate))
 
 
 def main():

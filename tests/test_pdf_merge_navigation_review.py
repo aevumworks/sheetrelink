@@ -101,6 +101,53 @@ class MergeNavigationTests(unittest.TestCase):
                 cli(collision,"0"*64,2)
                 self.assertEqual(before,{x:sha(x) for x in before})
 
+    def test_compact_contract_without_sources(self):
+        from pypdf import PdfWriter
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);sources=root/"approved";sources.mkdir()
+            a=sources/"a.pdf";b=sources/"b.pdf"
+            a.write_bytes(self.source("A",1,"section.1","action"))
+            b.write_bytes(self.source("B",2,"section.1","action"))
+            good=root/"good.pdf";bad=root/"bad.pdf"
+            def merge(data,path):
+                w=PdfWriter()
+                for raw in data:w.append(BytesIO(raw))
+                with path.open("wb") as f:w.write(f)
+            merge([a.read_bytes(),b.read_bytes()],bad)
+            merge([self.source("A",1,"a-section.1","action"),
+                   self.source("B",2,"b-section.1","action")],good)
+            plan=root/"plan.json";contract=root/"contract.json"
+            plan.write_text(json.dumps([{"id":"A","path":a.name,"sha256":sha(a)},
+                                        {"id":"B","path":b.name,"sha256":sha(b)}]))
+            expected_good=review(read_plan(plan,sha(plan)),sources,good)
+            expected_bad=review(read_plan(plan,sha(plan)),sources,bad)
+            pin=sha(plan)
+            def cli(mode,args,expected):
+                proc=subprocess.run([sys.executable,"-B","-m","examples.pdf_merge_navigation_contract",
+                                     mode,*map(str,args)],capture_output=True,text=True,timeout=30)
+                self.assertEqual(proc.returncode,expected,proc.stderr)
+                return json.loads(proc.stdout) if proc.stdout else None
+            created=cli("capture",[plan,sources,"--require-manifest-sha256",pin,"--out",contract],0)
+            self.assertEqual(sha(contract),created["contract_sha256"])
+            witness=contract.read_bytes()
+            self.assertNotIn(b"A heading",witness)
+            self.assertLess(len(witness),a.stat().st_size+b.stat().st_size)
+            cli("capture",[plan,sources,"--require-manifest-sha256",pin,"--out",contract],2)
+            archive=root/"archive";sources.rename(archive)
+            self.assertFalse(sources.exists())
+            plan.rename(root/"archived-plan.json")
+            for candidate,expected,exit_code in [(good,expected_good,0),(bad,expected_bad,1)]:
+                result=cli("verify",[contract,candidate,"--require-contract-sha256",sha(contract)],exit_code)
+                self.assertEqual(result.pop("contract_sha256"),created["contract_sha256"])
+                self.assertEqual(result,expected)
+            cli("verify",[contract,good,"--require-contract-sha256","0"*64],2)
+            from examples.pdf_merge_navigation_contract import validate
+            original=json.loads(witness)
+            for invalid in [{**original,"renderer":"wrong"},
+                            {**original,"expected":{**original["expected"],"links":[[1,[0,0,2,2],999]]}}]:
+                with self.assertRaises(ValueError):validate(invalid)
+            self.assertEqual(contract.read_bytes(),witness)
+
     def test_manifest_invalid(self):
         with TemporaryDirectory() as tmp:
             p=Path(tmp)/"manifest.json"
