@@ -1,0 +1,74 @@
+{
+  "cases": {
+    "cover": {
+      "contains_exact_original_pdf_prefix": false,
+      "contains_known_fixture_hex_spelling": true,
+      "marker_in_current_pymupdf_text": true,
+      "marker_in_current_pypdf_text": true,
+      "public_title_retained_by_both_extractors": true,
+      "same_render_as_collected_rewrite": [
+        false,
+        false
+      ]
+    },
+    "incremental": {
+      "contains_exact_original_pdf_prefix": true,
+      "contains_known_fixture_hex_spelling": true,
+      "marker_in_current_pymupdf_text": false,
+      "marker_in_current_pypdf_text": false,
+      "public_title_retained_by_both_extractors": true,
+      "same_render_as_collected_rewrite": [
+        true,
+        true
+      ]
+    },
+    "original": {
+      "contains_exact_original_pdf_prefix": true,
+      "contains_known_fixture_hex_spelling": true,
+      "marker_in_current_pymupdf_text": true,
+      "marker_in_current_pypdf_text": true,
+      "public_title_retained_by_both_extractors": true,
+      "same_render_as_collected_rewrite": [
+        false,
+        false
+      ]
+    },
+    "rewrite_with_garbage": {
+      "contains_exact_original_pdf_prefix": false,
+      "contains_known_fixture_hex_spelling": false,
+      "marker_in_current_pymupdf_text": false,
+      "marker_in_current_pypdf_text": false,
+      "public_title_retained_by_both_extractors": true,
+      "same_render_as_collected_rewrite": [
+        true,
+        true
+      ]
+    },
+    "rewrite_without_garbage": {
+      "contains_exact_original_pdf_prefix": false,
+      "contains_known_fixture_hex_spelling": true,
+      "marker_in_current_pymupdf_text": false,
+      "marker_in_current_pypdf_text": false,
+      "public_title_retained_by_both_extractors": true,
+      "same_render_as_collected_rewrite": [
+        true,
+        true
+      ]
+    },
+    "unapplied": {
+      "contains_exact_original_pdf_prefix": false,
+      "contains_known_fixture_hex_spelling": true,
+      "marker_in_current_pymupdf_text": true,
+      "marker_in_current_pypdf_text": true,
+      "public_title_retained_by_both_extractors": true,
+      "same_render_as_collected_rewrite": [
+        false,
+        false
+      ]
+    }
+  },
+  "pdfium": "153.0.7999.0",
+  "pymupdf": "1.26.6",
+  "pypdf": "6.21.4",
+  "source_unchanged": true
+}

@@ -124,6 +124,8 @@ The optional [accepted-link label audit](examples/ACCEPTED-LABEL-AUDIT.md)
 flags repeated, inconsistent or incomplete labels even on accepted pairs.
 The [font Unicode mapping and paint-mode replay](examples/TEXT-PAINT-REVIEW.md#painted-glyphs-and-extracted-unicode-are-also-different-evidence) demonstrates that three extractors can agree on a changed logical label while two renderers still produce identical pixels. Treat visible and searchable labels as separate review evidence.
 
+A separate [PDF redaction and saved-revision replay](examples/PDF-REDACTION-REVISION-REPLAY.md) demonstrates why even two agreeing text extractors and two pixel-identical renders cannot establish removal of prior bytes: a fictional applied redaction saved incrementally retains the entire original PDF prefix, and a full rewrite without garbage collection retains the known synthetic marker spelling. The bounded fixture is not a redaction validator or a confidentiality guarantee.
+
 The optional [full-page scan placed-PPI check](examples/FULLPAGE-SCAN-PPI.md)
 measures one raster image's exact effective resolution in a narrowly
 supported PDF. It reports unmeasured pages rather than guessing. No
