@@ -47,3 +47,45 @@ from duplicate titles.
 python -m pip install pymupdf==1.26.6 pypdf==6.21.4
 python -m unittest discover -s tests -p test_bookmark_destination_review.py -v
 ```
+
+## Optional explicit view operands: same target page, different view
+
+A separate source-tree command compares fully explicit local destination
+arrays. Native pypdf 6.21.4 writes two fictional PDFs with identical
+visible pages, outline titles, levels and target pages. The existing
+page-only receipt accepts them. The first bookmark's XYZ top/zoom changes
+from (200, 1.5) to (150, 2), and the second's null operands become
+explicit zeros. The new view receipt finds both changed declarations.
+Null and zero remain distinct **stored declarations**, not a claim their
+viewer effects necessarily differ.
+
+```sh
+python -m pip install pypdf==6.21.4 pymupdf==1.26.6
+python -m examples.bookmark_view_review approved.pdf candidate.pdf
+python -m examples.bookmark_view_review approved.pdf reordered.pdf --page-map approved-order.json
+python -m unittest discover -s tests -p test_bookmark_view_review.py -v
+```
+
+A second native fixture exercises all eight destination array modes:
+XYZ, Fit, FitH, FitV, FitR, FitB, FitBH, FitBV. Two readers agree on
+local target pages and ordered outline identities; the correct mapped
+reorder passes with equal mapped page pixels, and a changed FitR
+rectangle at just one bookmark fails. PyMuPDF may represent explicit
+local Fit arrays and some partial XYZ arrays as a named view; the new
+command requires the raw explicit page-reference array, then separately
+cross-checks the reader's page and outline identity. This is a different
+evidence contract, not an expansion of the original page-only command.
+
+The new check requires both readers, a 32 MiB local PDF budget, up to
+1,000 pages, 10,000 outline entries and 128 levels. Only explicit
+indirect-page local `/Dest` arrays or `/A /GoTo /D` arrays are supported;
+named destinations, external actions, action chains and cyclic/unsupported
+outlines are refused rather than followed. Parsed finite numeric operands
+within a bounded range are represented as decimal strings (equivalent
+numeric spellings match), null explicitly remains null. This is not an
+exact original numeric-token comparison: the parser may already have
+rounded a number. It does not compare crop/rotation-dependent viewer
+coordinates, destination zoom actually chosen by a viewer, visible
+pages, expand state, or correctness of engineering content. Exit codes
+0/1/2 distinguish match, changed entries and unavailable review. Both
+PDFs remain read-only.
