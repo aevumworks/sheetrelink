@@ -68,3 +68,47 @@ class TextWidgetReviewTests(unittest.TestCase):
                                  "--field","absent"],capture_output=True,text=True)
             self.assertEqual(proc.returncode,2,proc.stderr)
             self.assertEqual(snapshots,{x:x.read_bytes() for x in snapshots})
+
+    def test_native_field_flags_are_independent_of_value_and_appearance(self):
+        import pymupdf
+        from pypdf import PdfReader
+        with TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            a=p/"approved.pdf"
+            with pymupdf.open() as doc:
+                page=doc.new_page(width=240,height=150)
+                w=pymupdf.Widget();w.field_name="note"
+                w.field_type=pymupdf.PDF_WIDGET_TYPE_TEXT
+                w.rect=pymupdf.Rect(25,50,210,75);w.field_value="INVENTED"
+                page.add_widget(w);doc.save(a)
+            with pymupdf.open(a) as doc:
+                reference_pixels=doc[0].get_pixmap().samples
+            for flags in (0,1,2,4,7):
+                b=p/f"flags-{flags}.pdf"
+                with pymupdf.open(a) as doc:
+                    page=doc[0];w=next(page.widgets())
+                    doc.xref_set_key(w.xref,"Ff",str(flags));doc.save(b)
+                with pymupdf.open(b) as doc:
+                    self.assertEqual(doc[0].get_pixmap().samples,reference_pixels)
+                    page=doc[0];self.assertEqual(next(page.widgets()).field_flags,flags)
+                field=PdfReader(b).get_fields()["note"]
+                self.assertEqual((field["/V"],field["/Ff"]),("INVENTED",flags))
+                snapshot=(a.read_bytes(),b.read_bytes())
+                self.assertTrue(compare(a,b,["note"])["matches"])
+                proc=subprocess.run([sys.executable,"-m","examples.text_widget_review",str(a),str(b),
+                                     "--field","note","--compare-flags"],capture_output=True,text=True)
+                self.assertEqual(proc.returncode,int(flags!=0),proc.stderr)
+                self.assertNotIn("INVENTED",proc.stdout)
+                report=json.loads(proc.stdout)
+                self.assertEqual(report,compare(a,b,["note"],compare_flags=True))
+                self.assertEqual(report["fields"],[{"field":"note","status":"same",
+                    "flags_status":"changed" if flags else "same"}])
+                self.assertEqual(snapshot,(a.read_bytes(),b.read_bytes()))
+            # A value change is still reported independently of a flags change.
+            c=p/"both.pdf"
+            with pymupdf.open(a) as doc:
+                page=doc[0];w=next(page.widgets())
+                doc.xref_set_key(w.xref,"Ff","1")
+                doc.xref_set_key(w.xref,"V","(OTHER)");doc.save(c)
+            self.assertEqual(compare(a,c,["note"],compare_flags=True)["fields"],
+                             [{"field":"note","status":"changed","flags_status":"changed"}])

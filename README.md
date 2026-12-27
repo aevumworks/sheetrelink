@@ -333,6 +333,25 @@ appearance validation or proof every field is represented, does not
 evaluate XFA/JavaScript or validate digital signatures, and is not a
 document approval or measurement service. No PDF is edited.
 
+### PDF text-widget declarations can change without changing value or appearance
+
+An optional extension to the text-widget receipt checks the parser-reported
+field flags independently of the text value:
+
+```sh
+python -m examples.text_widget_review approved.pdf received.pdf --field note --compare-flags
+```
+
+A native PyMuPDF 1.26.6 fixture changed only the invented text widget's
+`/Ff` declaration. In five variants (0, ReadOnly=1, Required=2,
+NoExport=4, and all three=7), the text and PyMuPDF page pixels were
+identical; pypdf 6.21.4 independently observed all five flag values.
+The original value-only receipt accepted all five. The opt-in receipt
+accepted only the unchanged control; the four changed declarations
+returned 1. A combined value and flags change was identified separately.
+This checks reported flags, not actual viewer enforcement, validation,
+security restrictions or export behavior. It never edits either PDF.
+
 ### Same visible sheet, different internal cross-reference
 
 A printed index or drawing callout may link to a different PDF page while
