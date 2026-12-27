@@ -540,3 +540,49 @@ This does not print, sign, verify legal signature validity, establish
 physical scale, determine real printer output, infer which annotation
 caused a raster difference, or certify a drawing. PDF page contents
 and viewer/engine behavior beyond the tested modes may differ.
+
+### Physical PDF pages and declared logical numbering are separate evidence
+
+[Page label review](examples/page_label_review.py) independently reads
+declared page labels with PyMuPDF and pypdf. It compares the approved
+reference at the same physical page positions, without inferring
+drawing identity or extracting layout. Seven fictional five-page
+PDF variants have identical native page raster samples in all 35
+observations, but their navigation labels differ.
+
+Actual PyMuPDF 1.26.6 / pypdf 6.21.4:
+
+| Delivery control | Receipt |
+| --- | --- |
+| Same effective Roman/decimal/prefixed labels, split declaration ranges | matches |
+| Shift the middle two logical labels | different, physical pages 3 and 4 |
+| Remove explicit decimal declaration | different, even when default numbers match |
+| Duplicate logical labels | same-label comparison matches; optional uniqueness fails |
+| UTF-16BE encoded Chinese prefix 附- | unavailable due to native reader disagreement |
+
+For the last control pypdf's native writer stores an explicit
+UTF-16BE PDF string, and pypdf reads the label as `附-1`.
+PyMuPDF's observed page label string is `<FEFF9644002D>1`.
+The receiver refuses to guess which projection is authoritative.
+For a missing declaration pypdf reports physical decimal defaults
+while PyMuPDF returns empty labels. Label presence is therefore
+checked independently, not inferred from displayed strings.
+See [pypdf's page label API](https://pypdf.readthedocs.io/en/6.21.1/modules/PdfWriter.html)
+and [PyMuPDF's document API](https://pymupdf.readthedocs.io/en/2.0/document.html).
+This is a version-specific observation, not a general PDF-reader
+defect claim.
+
+```sh
+python -m pip install pymupdf==1.26.6 pypdf==6.21.4
+python -B -m examples.page_label_review approved.pdf received.pdf --require-unique
+python -B -m unittest discover -s tests -p test_page_label_review.py -v
+```
+
+Exit 0 means explicit labels match at the same physical positions
+(and, with the optional flag, are nonempty and unique); 1 means
+a difference; 2 means evidence unavailable, including absent
+approved declarations or disagreement on explicit labels.
+The JSON report lists positions and counts, not label values.
+Read-only, trusted local PDFs up to 64 MiB and 2,000 pages each.
+No reordering inference, PDF repair, printable page-number detection,
+surveying, signing, or general PDF conformance claim.
