@@ -1,0 +1,111 @@
+import hashlib
+import importlib.util
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from examples.pdf_merge_navigation_review import review,read_plan
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@unittest.skipUnless(importlib.util.find_spec("pymupdf") and importlib.util.find_spec("pypdf"),
+                     "native PDF readers required")
+class MergeNavigationTests(unittest.TestCase):
+    def source(self,label,target,name,style):
+        import pymupdf
+        from pypdf import PdfReader,PdfWriter
+        from pypdf.generic import DictionaryObject,NameObject,TextStringObject
+        with pymupdf.open() as doc:
+            for i in range(3):
+                doc.new_page(width=200,height=150).insert_text((20,40),f"{label} page {i}")
+            data=doc.tobytes()
+        w=PdfWriter()
+        for p in PdfReader(BytesIO(data)).pages:w.add_page(p)
+        w.add_named_destination(name,page_number=target)
+        dest=TextStringObject(name)
+        def attach(obj):
+            if style=="action":
+                obj[NameObject("/A")]=DictionaryObject({NameObject("/S"):NameObject("/GoTo"),NameObject("/D"):dest})
+                obj.pop(NameObject("/Dest"),None)
+            else:
+                obj[NameObject("/Dest")]=dest
+                obj.pop(NameObject("/A"),None)
+        bookmark=w.add_outline_item(title=f"{label} heading",page_number=0)
+        attach(bookmark.get_object())
+        link=DictionaryObject({NameObject("/Type"):NameObject("/Annot"),NameObject("/Subtype"):NameObject("/Link"),
+                               NameObject("/Rect"):w.pages[0].mediabox})
+        attach(link)
+        w.add_annotation(page_number=0,annotation=link)
+        out=BytesIO();w.write(out)
+        return out.getvalue()
+
+    def test_actual_collision_controls_and_repeated_source(self):
+        import pymupdf
+        from pypdf import PdfWriter
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp); sources=root/"批准 文件";sources.mkdir()
+            for style in ("action","dest"):
+                paths={}
+                for tag,unique in (("collision",False),("namespaced",True)):
+                    for label,target in (("A",1),("B",2)):
+                        name=f"{label}-section.1" if unique else "section.1"
+                        path=sources/f"{tag}-{label}.pdf"
+                        path.write_bytes(self.source(label,target,name,style))
+                        paths[tag,label]=path
+                def merge(names,path):
+                    w=PdfWriter()
+                    for n in names:w.append(paths[n])
+                    with path.open("wb") as f:w.write(f)
+                def plan(names):
+                    return [{"id":f"doc-{i}","path":paths[n].name,"sha256":sha(paths[n])}
+                            for i,n in enumerate(names)]
+                collision=root/"collision.pdf";distinct=root/"distinct.pdf";repeat=root/"repeat.pdf"
+                names=[("collision","A"),("collision","B")]
+                controls=[("namespaced","A"),("namespaced","B")]
+                merge(names,collision);merge(controls,distinct);merge([names[0],names[0]],repeat)
+                changed=review(plan(names),sources,collision)
+                okay=review(plan(controls),sources,distinct)
+                repeated=review(plan([names[0],names[0]]),sources,repeat)
+                self.assertTrue(changed["rendered_pages_match"])
+                self.assertFalse(changed["matches"])
+                expected_bookmarks=([{"bookmark_ordinal":2,"expected_target":6,"received_target":2}]
+                                    if style=="action" else [])
+                self.assertEqual(changed["bookmark_differences"],expected_bookmarks)
+                self.assertEqual([(v["source_page"],v["expected_target"],v["received_target"]) for v in changed["link_differences"]],[(4,6,2)])
+                self.assertTrue(okay["matches"])
+                self.assertTrue(repeated["rendered_pages_match"])
+                self.assertFalse(repeated["matches"])
+                if style=="action":
+                    self.assertEqual(repeated["bookmark_differences"][0]["expected_target"],5)
+                else:
+                    self.assertTrue(repeated["bookmarks_match"])
+                self.assertEqual(repeated["link_differences"][0]["received_target"],2)
+                with pymupdf.open(collision) as a,pymupdf.open(distinct) as b:
+                    self.assertEqual([p.get_pixmap().samples for p in a],[p.get_pixmap().samples for p in b])
+                manifest=root/"plan.json";manifest.write_text(json.dumps(plan(names)),encoding="utf8")
+                pin=sha(manifest);before={x:sha(x) for x in [*paths.values(),manifest,collision,distinct,repeat]}
+                def cli(target,required,expected):
+                    p=subprocess.run([sys.executable,"-B","-m","examples.pdf_merge_navigation_review",
+                                      str(manifest),str(sources),str(target),"--require-manifest-sha256",required],
+                                     capture_output=True,text=True,timeout=30)
+                    self.assertEqual(p.returncode,expected,p.stderr)
+                    return json.loads(p.stdout) if p.stdout else None
+                self.assertEqual(cli(collision,pin,1),changed)
+                cli(collision,"0"*64,2)
+                self.assertEqual(before,{x:sha(x) for x in before})
+
+    def test_manifest_invalid(self):
+        with TemporaryDirectory() as tmp:
+            p=Path(tmp)/"manifest.json"
+            good={"id":"a","path":"a.pdf","sha256":"a"*64}
+            for rows in [[good,good],[{**good,"path":"../a.pdf"}],
+                         [{**good,"path":"C:/a.pdf"}],[{**good,"sha256":"bad"}]]:
+                p.write_text(json.dumps(rows))
+                with self.assertRaises(ValueError):read_plan(p,sha(p))

@@ -620,3 +620,9 @@ within this receipt. Recheck if the file later changes. These are
 version-specific observations over authored controls, not an
 assurance about every PDF string encoding or viewer; no labels are
 rewritten, repaired, or silently normalized.
+
+For whole-document concatenation, the [PDF merge navigation receipt](examples/PDF-MERGE-NAVIGATION-REVIEW.md)
+checks original source order, page-render equality and resolved local
+bookmark/link targets independently. Native pypdf and MuPDF reproduce a
+collision where identical merged page images hide links to the wrong
+source document.
