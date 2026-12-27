@@ -586,3 +586,37 @@ The JSON report lists positions and counts, not label values.
 Read-only, trusted local PDFs up to 64 MiB and 2,000 pages each.
 No reordering inference, PDF repair, printable page-number detection,
 surveying, signing, or general PDF conformance claim.
+
+#### Opt into an explicitly qualified third reader for Unicode labels
+
+The strict default remains `pypdf-pymupdf`. A further native
+replay with [pypdfium2 5.13.0's native PDFium reader](https://pypdfium2.readthedocs.io/en/stable/python_api.html) establishes a useful explicit
+alternative for the tested Unicode prefixes:
+
+```sh
+python -m pip install pymupdf==1.26.6 pypdf==6.21.4 pypdfium2==5.13.0
+python -B -m examples.page_label_review approved.pdf received.pdf --reader-pair pypdf-pdfium
+python -B -m unittest discover -s tests -p test_page_label_pdfium.py -v
+```
+
+Five three-page synthetic label prefixes produce fifteen agreeing
+pypdf/PDFium observations: Chinese `附-`, astral whale emoji,
+accented Latin, literal angle-bracket text, and ordinary ASCII.
+The original PyMuPDF projection disagrees for three Unicode prefixes.
+In particular a genuine Unicode string and the **literal ASCII**
+prefix `<FEFF9644002D>` produce the same PyMuPDF label string in
+this version, while their actual PDF text strings and both other
+readers distinguish them. Blindly decoding every hex-looking label
+would corrupt the literal control. The explicit alternative pair
+accepts the real Unicode self-control and rejects the literal,
+changed numbering, and missing declaration controls.
+
+This option does not silently outvote PyMuPDF. The report names
+the selected pair and retains PyMuPDF's disagreement ordinals,
+while the existing two-parser declaration presence check remains
+required. All three readers consume one bounded in-memory byte
+snapshot per PDF, eliminating a separate-file-reopen discrepancy
+within this receipt. Recheck if the file later changes. These are
+version-specific observations over authored controls, not an
+assurance about every PDF string encoding or viewer; no labels are
+rewritten, repaired, or silently normalized.
