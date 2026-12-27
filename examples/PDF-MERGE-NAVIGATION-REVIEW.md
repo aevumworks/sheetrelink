@@ -33,6 +33,21 @@ python -m pip install pypdf==7.4.2 pymupdf==1.26.6
 python -m unittest discover -s tests -p test_pdf_merge_navigation_review.py -v
 ```
 
+## One-command native trial
+
+With pypdf and PyMuPDF installed, from the source directory run:
+
+```sh
+python -B -m examples.pdf_merge_trial
+```
+
+The real receipt commands capture each fictional approval, merge two
+source documents with colliding or distinct names, then archive the
+original source directory and source list. Four cases produce
+exit 0/1/0/1 (all render sequences equal), followed by two wrong-pin
+controls. No real PDFs are needed; temporary files are removed.
+`--json` emits the [recorded verdicts](pdf-merge-trial-observed.json).
+
 ## Verify your own independently approved ordered inputs
 
 Create a UTF-8 JSON array of independent source identities, relative

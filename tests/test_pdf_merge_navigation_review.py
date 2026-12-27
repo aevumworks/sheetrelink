@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from examples.pdf_merge_navigation_review import review,read_plan
+from examples.pdf_merge_fixture import make_source
 
 
 def sha(path):
@@ -18,34 +19,6 @@ def sha(path):
 @unittest.skipUnless(importlib.util.find_spec("pymupdf") and importlib.util.find_spec("pypdf"),
                      "native PDF readers required")
 class MergeNavigationTests(unittest.TestCase):
-    def source(self,label,target,name,style):
-        import pymupdf
-        from pypdf import PdfReader,PdfWriter
-        from pypdf.generic import DictionaryObject,NameObject,TextStringObject
-        with pymupdf.open() as doc:
-            for i in range(3):
-                doc.new_page(width=200,height=150).insert_text((20,40),f"{label} page {i}")
-            data=doc.tobytes()
-        w=PdfWriter()
-        for p in PdfReader(BytesIO(data)).pages:w.add_page(p)
-        w.add_named_destination(name,page_number=target)
-        dest=TextStringObject(name)
-        def attach(obj):
-            if style=="action":
-                obj[NameObject("/A")]=DictionaryObject({NameObject("/S"):NameObject("/GoTo"),NameObject("/D"):dest})
-                obj.pop(NameObject("/Dest"),None)
-            else:
-                obj[NameObject("/Dest")]=dest
-                obj.pop(NameObject("/A"),None)
-        bookmark=w.add_outline_item(title=f"{label} heading",page_number=0)
-        attach(bookmark.get_object())
-        link=DictionaryObject({NameObject("/Type"):NameObject("/Annot"),NameObject("/Subtype"):NameObject("/Link"),
-                               NameObject("/Rect"):w.pages[0].mediabox})
-        attach(link)
-        w.add_annotation(page_number=0,annotation=link)
-        out=BytesIO();w.write(out)
-        return out.getvalue()
-
     def test_actual_collision_controls_and_repeated_source(self):
         import pymupdf
         from pypdf import PdfWriter
@@ -57,7 +30,7 @@ class MergeNavigationTests(unittest.TestCase):
                     for label,target in (("A",1),("B",2)):
                         name=f"{label}-section.1" if unique else "section.1"
                         path=sources/f"{tag}-{label}.pdf"
-                        path.write_bytes(self.source(label,target,name,style))
+                        path.write_bytes(make_source(label,target,name,style))
                         paths[tag,label]=path
                 def merge(names,path):
                     w=PdfWriter()
@@ -106,16 +79,16 @@ class MergeNavigationTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);sources=root/"approved";sources.mkdir()
             a=sources/"a.pdf";b=sources/"b.pdf"
-            a.write_bytes(self.source("A",1,"section.1","action"))
-            b.write_bytes(self.source("B",2,"section.1","action"))
+            a.write_bytes(make_source("A",1,"section.1","action"))
+            b.write_bytes(make_source("B",2,"section.1","action"))
             good=root/"good.pdf";bad=root/"bad.pdf"
             def merge(data,path):
                 w=PdfWriter()
                 for raw in data:w.append(BytesIO(raw))
                 with path.open("wb") as f:w.write(f)
             merge([a.read_bytes(),b.read_bytes()],bad)
-            merge([self.source("A",1,"a-section.1","action"),
-                   self.source("B",2,"b-section.1","action")],good)
+            merge([make_source("A",1,"a-section.1","action"),
+                   make_source("B",2,"b-section.1","action")],good)
             plan=root/"plan.json";contract=root/"contract.json"
             plan.write_text(json.dumps([{"id":"A","path":a.name,"sha256":sha(a)},
                                         {"id":"B","path":b.name,"sha256":sha(b)}]))

@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "bookmark_differences": [],
+      "case": "namespaced",
+      "exit": 0,
+      "link_differences": [],
+      "rendered_pages_match": true,
+      "style": "action"
+    },
+    {
+      "bookmark_differences": [
+        {
+          "bookmark_ordinal": 2,
+          "expected_target": 6,
+          "received_target": 2
+        }
+      ],
+      "case": "collision",
+      "exit": 1,
+      "link_differences": [
+        {
+          "expected_target": 6,
+          "received_target": 2,
+          "rectangle": [
+            0.0,
+            0.0,
+            200.0,
+            150.0
+          ],
+          "source_id": "book-b",
+          "source_page": 4
+        }
+      ],
+      "rendered_pages_match": true,
+      "style": "action"
+    },
+    {
+      "bookmark_differences": [],
+      "case": "namespaced",
+      "exit": 0,
+      "link_differences": [],
+      "rendered_pages_match": true,
+      "style": "dest"
+    },
+    {
+      "bookmark_differences": [],
+      "case": "collision",
+      "exit": 1,
+      "link_differences": [
+        {
+          "expected_target": 6,
+          "received_target": 2,
+          "rectangle": [
+            0.0,
+            0.0,
+            200.0,
+            150.0
+          ],
+          "source_id": "book-b",
+          "source_page": 4
+        }
+      ],
+      "rendered_pages_match": true,
+      "style": "dest"
+    }
+  ],
+  "fictional": true,
+  "original_sources_archived": true,
+  "wrong_pins_refused": 2
+}

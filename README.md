@@ -625,4 +625,4 @@ For whole-document concatenation, the [PDF merge navigation receipt](examples/PD
 checks original source order, page-render equality and resolved local
 bookmark/link targets independently. Native pypdf and MuPDF reproduce a
 collision where identical merged page images hide links to the wrong
-source document.
+source document. [Try the native synthetic merge trial](examples/PDF-MERGE-NAVIGATION-REVIEW.md#one-command-native-trial): `python -B -m examples.pdf_merge_trial` (pypdf and PyMuPDF).
