@@ -25,7 +25,20 @@ def view_signature(dest):
     return {"mode":mode,"parameters":values}
 
 
-def inventory(path, number, *, with_count=False, include_view=False):
+def quad_signature(ann):
+    from pypdf.generic import ArrayObject, NumberObject, FloatObject
+    if "/QuadPoints" not in ann:
+        return None
+    values = ann["/QuadPoints"]
+    if (not isinstance(values, ArrayObject) or not 8 <= len(values) <= 2048
+            or len(values) % 8):
+        raise ValueError("unsupported link quadrilateral declaration")
+    if any(not isinstance(v, (NumberObject, FloatObject)) or not math.isfinite(float(v)) for v in values):
+        raise ValueError("unsupported link quadrilateral coordinate")
+    return [[float(v) for v in values[i:i + 8]] for i in range(0, len(values), 8)]
+
+
+def inventory(path, number, *, with_count=False, include_view=False, include_quad_points=False):
     from pypdf import PdfReader
     from pypdf.generic import ArrayObject, IndirectObject
     if not path.is_file() or path.stat().st_size > 32*1024*1024:
@@ -66,7 +79,10 @@ def inventory(path, number, *, with_count=False, include_view=False):
             destination=pages.get((dest[0].idnum,dest[0].generation))
             if destination is None:
                 raise ValueError('destination page reference unresolved')
-            result[key]=(destination,view_signature(dest)) if include_view else destination
+            if include_quad_points:
+                result[key] = (destination, view_signature(dest) if include_view else None, quad_signature(ann))
+            else:
+                result[key]=(destination,view_signature(dest)) if include_view else destination
         return (result,len(pages)) if with_count else result
 
 
@@ -77,16 +93,16 @@ def verify_map(value):
     return value
 
 
-def compare(before,after,number,page_map=None,*,compare_view=False):
+def compare(before,after,number,page_map=None,*,compare_view=False,compare_quad_points=False):
     if page_map is None:
-        a,b=inventory(before,number,include_view=compare_view),inventory(after,number,include_view=compare_view)
+        a,b=inventory(before,number,include_view=compare_view,include_quad_points=compare_quad_points),inventory(after,number,include_view=compare_view,include_quad_points=compare_quad_points)
         after_number=number
     else:
         mapping=verify_map(page_map)
         if not 1<=number<=len(mapping):raise ValueError('source page outside page map')
         after_number=mapping[number-1]
-        a,ac=inventory(before,number,with_count=True,include_view=compare_view)
-        b,bc=inventory(after,after_number,with_count=True,include_view=compare_view)
+        a,ac=inventory(before,number,with_count=True,include_view=compare_view,include_quad_points=compare_quad_points)
+        b,bc=inventory(after,after_number,with_count=True,include_view=compare_view,include_quad_points=compare_quad_points)
         if ac!=len(mapping) or bc!=len(mapping):raise ValueError('page map does not span both documents')
     if not a:
         raise ValueError('reference has no explicit internal links on selected page')
@@ -94,7 +110,11 @@ def compare(before,after,number,page_map=None,*,compare_view=False):
     for rect in sorted(a.keys()|b.keys()):
         old,new=a.get(rect),b.get(rect)
         before_view=after_view=None
-        if compare_view:
+        before_quad = after_quad = None
+        if compare_quad_points:
+            if old is not None: old, before_view, before_quad = old
+            if new is not None: new, after_view, after_quad = new
+        elif compare_view:
             if old is not None:old,before_view=old
             if new is not None:new,after_view=new
         wanted=old if page_map is None or old is None else mapping[old-1]
@@ -102,8 +122,17 @@ def compare(before,after,number,page_map=None,*,compare_view=False):
         row={'rect_pdf_user_space':list(rect),'before_target_page':old,'after_target_page':new,'status':status}
         if compare_view:
             row.update(before_view=before_view,after_view=after_view)
-            if status=="same" and before_view!=after_view:
-                row["status"]="changed_destination_view"
+        if compare_quad_points:
+            row.update(before_quad_points=before_quad, after_quad_points=after_quad)
+        if status == "same":
+            view_changed = compare_view and before_view != after_view
+            quad_changed = compare_quad_points and before_quad != after_quad
+            if view_changed and quad_changed:
+                row["status"] = "changed_destination_view_and_quad_points"
+            elif view_changed:
+                row["status"] = "changed_destination_view"
+            elif quad_changed:
+                row["status"] = "changed_quad_points"
         if page_map is not None:row['expected_after_target_page']=wanted
         rows.append(row)
     result={'scope':'selected_page_explicit_internal_link_target_ordinals','source_page':number,
@@ -111,6 +140,8 @@ def compare(before,after,number,page_map=None,*,compare_view=False):
     if page_map is not None:result.update(scope='selected_page_internal_links_under_declared_page_map',after_source_page=after_number)
     if compare_view:
         result["scope"]+="_and_explicit_view_parameters"
+    if compare_quad_points:
+        result["scope"] += "_and_explicit_quad_points"
     return result
 
 
@@ -120,6 +151,7 @@ def main():
     p.add_argument('--source-page',type=int,required=True,help='one-based reference PDF page ordinal')
     p.add_argument('--page-map',type=Path,help='independently approved complete JSON permutation; entry i maps reference page i+1 to received page')
     p.add_argument('--compare-view',action='store_true',help='also compare explicit mode and numeric/null destination parameters')
+    p.add_argument('--compare-quad-points',action='store_true',help='also compare stored quadrilateral coordinate groups and absence')
     args=p.parse_args()
     try:
         from pypdf.errors import PdfReadError
@@ -131,7 +163,7 @@ def main():
             with args.page_map.open('rb') as stream:raw=stream.read(16385)
             if len(raw)>16384:raise ValueError('page map exceeds byte budget')
             mapping=verify_map(json.loads(raw.decode('utf-8')))
-        result=compare(args.before,args.after,args.source_page,mapping,compare_view=args.compare_view)
+        result=compare(args.before,args.after,args.source_page,mapping,compare_view=args.compare_view,compare_quad_points=args.compare_quad_points)
     except (OSError,ValueError,TypeError,AttributeError,KeyError,OverflowError,PdfReadError,RecursionError) as e:
         p.error('internal link review unavailable ('+type(e).__name__+')')
     print(json.dumps(result,ensure_ascii=True,indent=2))

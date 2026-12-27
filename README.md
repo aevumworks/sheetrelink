@@ -403,6 +403,36 @@ corresponding to reference page `i`, for example `[2,3,1]`:
 python -m examples.internal_link_review approved.pdf reordered.pdf --source-page 1 --page-map approved-map.json
 ```
 
+The optional quadrilateral declaration comparison is separate from view
+parameters and target-page ordinals:
+
+```sh
+python -m examples.internal_link_review approved.pdf received.pdf --source-page 1 --compare-quad-points
+```
+
+In four original two-page PDFs, every link has the same enclosing Rect,
+target page and rendered pixels. pypdf 6.21.4 writes a left-side group
+of eight QuadPoints coordinates, a right-side group, no QuadPoints, or
+two groups. Native PDFium 5.13.0 reports these respective groups exactly;
+its `FPDFLink_GetLinkAtPoint` query nevertheless gives the **same**
+results at all five sampled positions (outside/left/gap/right/outside).
+The ordinary target-only check matches all four, while this opt-in
+declaration check matches only the left-side approved control.
+
+Use `--compare-view --compare-quad-points` to check both independently:
+if both differ at the same unchanged target, the report says
+`changed_destination_view_and_quad_points`. The check preserves missing
+QuadPoints versus present groups and their literal parsed coordinate
+order. Malformed/nonfinite arrays, or arrays exceeding 2,048 coordinates,
+are unavailable, not presumed equivalent. It neither validates
+quadrilateral geometry nor guarantees click-region behavior in any
+viewer. It does not follow or execute links or compare all actions.
+See the actual native fixture:
+
+```sh
+python -m unittest discover -s tests -p test_internal_link_quad_points.py -v
+```
+
 For document-level bookmark trees, the [bookmark destination review](examples/BOOKMARK-DESTINATION-REVIEW.md) checks ordered title, hierarchy level and local target pages, including an explicitly approved reorder map. Identical pages and bookmark titles alone can hide changed target pages. The [explicit bookmark view receipt](examples/BOOKMARK-DESTINATION-REVIEW.md#optional-explicit-view-operands-same-target-page-different-view) separately checks parsed local fit/XYZ operands even when titles, hierarchy, physical destination pages and rendered pages match.
 
 
