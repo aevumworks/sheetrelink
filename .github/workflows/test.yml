@@ -73,3 +73,11 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
           PYTHONPATH=.merge-reader python -c "import unittest, pypdf, pymupdf; assert pypdf.__version__ == '7.4.2' and pymupdf.__version__ == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_png_predictor_extract.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 2 and not result.skipped"
+      - name: Require actual dual-reader CJK numeric cell extraction
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -c "import unittest; s=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_cell_text_receipt.py'); r=unittest.TextTestRunner(verbosity=2).run(s); assert r.wasSuccessful() and r.testsRun==2 and not r.skipped"
+          python -B -m examples.pdf_cell_text_replay > observed-cell-6214.json
+          python -c "import json;assert json.load(open('observed-cell-6214.json'))==json.load(open('examples/pdf-cell-text-6214.json'))"
+          PYTHONPATH=.merge-reader python -B -m examples.pdf_cell_text_replay > observed-cell-742.json
+          python -c "import json;assert json.load(open('observed-cell-742.json'))==json.load(open('examples/pdf-cell-text-742.json'))"

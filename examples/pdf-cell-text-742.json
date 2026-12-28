@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "dual_reader_cells": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "font": "HeiseiMin-W3",
+      "pypdf_page_text": "8,80011,0001"
+    },
+    {
+      "font": "Helvetica",
+      "pypdf_page_text": "8,800 11,000 1"
+    }
+  ],
+  "pypdf": "7.4.2"
+}

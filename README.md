@@ -660,3 +660,40 @@ shows that main at 94bc845 has already corrected all public PNG sample
 differences, while the six synthetic TIFF predictor mismatches persist.
 Both readers report 7.4.2; the exact decoder source, not merely its
 reported package version, identifies the observation.
+
+### Numeric PDF cells: text extraction is not cell membership
+
+[pypdf #4720](https://github.com/py-pdf/pypdf/issues/4720) reports a
+whole-page extraction change for non-embedded CJK fonts. A synthetic
+three-cell ReportLab table with `HeiseiMin-W3` independently reproduces it:
+pypdf 6.21.4 emits three lines, while 7.4.2 emits `8,80011,0001`.
+The Helvetica control keeps separators in both versions.
+
+The [selected numeric-cell receipt](examples/pdf_cell_text_receipt.py)
+reads **explicitly approved rectangles** with PyMuPDF 1.26.6 and PDFium
+5.13.0, comparing both readers to the expected numeric string. The
+actual CJK fixture agrees in all three cells, despite ambiguous
+whole-page text. Changed or absent cell content fails; reader
+disagreement remains unavailable rather than silently guessing.
+
+An independently prepared JSON plan uses top-left PDF points on an
+unrotated full media/crop page (page numbers are one-based):
+
+```json
+{"schema":"sheetrelink.numeric-cell-text.v1","cells":[{"id":"amount-A","page":1,"box":[80,80,108.5,100],"expected":"8,800"}]}
+```
+
+```sh
+python -B -m examples.pdf_cell_text_receipt received.pdf approved.json --require-plan-sha256 PIN
+```
+
+Exit 0 = both readers match every selected cell, 1 = agreed difference,
+2 = unverified/disagreement or unsupported geometry. Leading/trailing
+ASCII whitespace is ignored, not internal separators or numeric punctuation.
+No extracted values are printed. This is selected text-extraction evidence,
+not OCR, layout inference, authoritative measurement, table detection,
+visible-pixel equivalence, or general PDF validity.
+
+[Independent replay](examples/pdf_cell_text_replay.py) ·
+[pypdf 6.21.4 observations](examples/pdf-cell-text-6214.json) ·
+[pypdf 7.4.2 observations](examples/pdf-cell-text-742.json).
