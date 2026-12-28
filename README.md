@@ -697,3 +697,9 @@ visible-pixel equivalence, or general PDF validity.
 [Independent replay](examples/pdf_cell_text_replay.py) ·
 [pypdf 6.21.4 observations](examples/pdf-cell-text-6214.json) ·
 [pypdf 7.4.2 observations](examples/pdf-cell-text-742.json).
+
+[Page-level font resource review](examples/PDF-PAGE-FONT-SCOPE.md):
+two real PyMuPDF versions silently save a stamp that references a font
+registered only in a nested form. Independent MuPDF/PDFium text reads
+miss the footer; a direct-page declaration check identifies the resource
+failure even though PDF save returned success.

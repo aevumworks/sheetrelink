@@ -81,3 +81,12 @@ jobs:
           python -c "import json;assert json.load(open('observed-cell-6214.json'))==json.load(open('examples/pdf-cell-text-6214.json'))"
           PYTHONPATH=.merge-reader python -B -m examples.pdf_cell_text_replay > observed-cell-742.json
           python -c "import json;assert json.load(open('observed-cell-742.json'))==json.load(open('examples/pdf-cell-text-742.json'))"
+      - name: Require native PDF page-level font declaration replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -B -m unittest discover -s tests -p test_pdf_page_font_scope.py -v
+          python -B -m examples.pdf_page_font_scope_replay > observed-font-1266.json
+          python -c "import json;assert json.load(open('observed-font-1266.json'))==json.load(open('examples/pdf-page-font-scope-1266.json'))"
+          python -m pip install --no-deps --target .font-writer pymupdf==1.28.2
+          PYTHONPATH=.font-writer:.merge-reader python -B -m examples.pdf_page_font_scope_replay > observed-font-1282.json
+          python -c "import json;assert json.load(open('observed-font-1282.json'))==json.load(open('examples/pdf-page-font-scope-1282.json'))"

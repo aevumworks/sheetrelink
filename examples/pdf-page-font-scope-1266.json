@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "accepted": false,
+      "first_missing": {
+        "operator": 7,
+        "page": 1
+      },
+      "form_streams_checked": false,
+      "missing_or_nondictionary": 1,
+      "mode": "collision",
+      "mupdf_footer": false,
+      "mupdf_page_font_dictionary": false,
+      "page_font_selections": 1,
+      "pages": 1,
+      "pdfium_footer": false
+    },
+    {
+      "accepted": true,
+      "first_missing": null,
+      "form_streams_checked": false,
+      "missing_or_nondictionary": 0,
+      "mode": "distinct",
+      "mupdf_footer": true,
+      "mupdf_page_font_dictionary": true,
+      "page_font_selections": 1,
+      "pages": 1,
+      "pdfium_footer": true
+    },
+    {
+      "accepted": true,
+      "first_missing": null,
+      "form_streams_checked": false,
+      "missing_or_nondictionary": 0,
+      "mode": "registered",
+      "mupdf_footer": true,
+      "mupdf_page_font_dictionary": true,
+      "page_font_selections": 1,
+      "pages": 1,
+      "pdfium_footer": true
+    },
+    {
+      "accepted": true,
+      "first_missing": null,
+      "form_streams_checked": false,
+      "missing_or_nondictionary": 0,
+      "mode": "unstamped",
+      "mupdf_footer": false,
+      "mupdf_page_font_dictionary": false,
+      "page_font_selections": 0,
+      "pages": 1,
+      "pdfium_footer": false
+    }
+  ],
+  "pdfium": "5.13.0",
+  "pymupdf": "1.26.6",
+  "pypdf": "6.21.4"
+}
