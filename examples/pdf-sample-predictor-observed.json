@@ -1,0 +1,134 @@
+{
+  "pypdf": "7.4.2",
+  "pymupdf": "1.26.6",
+  "cases": [
+    {
+      "bits": 1,
+      "channels": 1,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 1,
+      "channels": 1,
+      "predictor": 2,
+      "pypdf_wrong_samples": 49,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 1,
+      "channels": 3,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 1,
+      "channels": 3,
+      "predictor": 2,
+      "pypdf_wrong_samples": 144,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 2,
+      "channels": 1,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 2,
+      "channels": 1,
+      "predictor": 2,
+      "pypdf_wrong_samples": 72,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 2,
+      "channels": 3,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 2,
+      "channels": 3,
+      "predictor": 2,
+      "pypdf_wrong_samples": 203,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 4,
+      "channels": 1,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 4,
+      "channels": 1,
+      "predictor": 2,
+      "pypdf_wrong_samples": 85,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 4,
+      "channels": 3,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 4,
+      "channels": 3,
+      "predictor": 2,
+      "pypdf_wrong_samples": 241,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 8,
+      "channels": 1,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 8,
+      "channels": 1,
+      "predictor": 2,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 91
+    },
+    {
+      "bits": 8,
+      "channels": 3,
+      "predictor": 1,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 273
+    },
+    {
+      "bits": 8,
+      "channels": 3,
+      "predictor": 2,
+      "pypdf_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "samples": 273
+    }
+  ]
+}

@@ -107,3 +107,8 @@ python -m examples.text_widget_review approved.pdf received.pdf --field note
 但存储值不同时，所选字段验收返回 1。只核对明确指定的唯一文本
 控件名称，报告不打印字段值，不改写 PDF；不验证所有表单、
 签章、工程正确性或文件身份。
+
+[PDF 原始图像样本验收](examples/PDF-IMAGE-SAMPLE-REVIEW.md)：固定批准 PNG 的 SHA-256，
+明确选择普通 Flate 图像对象，独立比较 pypdf 与 PyMuPDF 解码。16个原创测试中
+pypdf 低位深 TIFF predictor 的6组出现794个颜色样本差异，PyMuPDF全部正确。
+仅验收原始像素样本，不是渲染、图纸审查或修复。

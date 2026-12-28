@@ -1,0 +1,88 @@
+"""Compare two native PDF image decoders against independently pinned PNG samples."""
+import argparse
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import zlib
+
+
+MAX_BYTES=16*1024*1024
+MAX_SAMPLES=2*1024*1024
+
+def read(path):
+    with Path(path).open("rb") as f:raw=f.read(MAX_BYTES+1)
+    if not raw or len(raw)>MAX_BYTES:raise ValueError("input budget")
+    return raw
+
+def unpack(raw,width,height,bits,channels):
+    length=width*channels;stride=(length*bits+7)//8;mask=(1<<bits)-1
+    if len(raw)!=stride*height:raise ValueError("packed length mismatch")
+    return bytes(((raw[y*stride+i*bits//8]>>(8-bits-i*bits%8))&mask)*255//mask
+                 for y in range(height) for i in range(length))
+
+def review(approved,pdf,xref,pin):
+    import pypdf
+    import pymupdf
+    from PIL import Image
+    from pypdf.generic import IndirectObject,EncodedStreamObject,DictionaryObject
+    source=read(approved);original=read(pdf)
+    digest=hashlib.sha256(source).hexdigest()
+    if not re.fullmatch("[0-9a-f]{64}",pin) or digest!=pin:raise ValueError("approved PNG pin mismatch")
+    if source[:8]!=b"\x89PNG\r\n\x1a\n" or source[12:16]!=b"IHDR" or source[24:25]!=b"\x08" or source[25:26] not in (b"\x00",b"\x02"):
+        raise ValueError("explicit 8-bit grayscale/RGB PNG header required")
+    with Image.open(BytesIO(source)) as img:
+        if img.format!="PNG" or img.mode not in ("L","RGB") or img.n_frames!=1:
+            raise ValueError("single ordinary 8-bit grayscale or RGB PNG required")
+        width,height=img.size;channels=1 if img.mode=="L" else 3
+        if not 1<=width*height*channels<=MAX_SAMPLES:raise ValueError("sample budget")
+        expected=img.tobytes()
+    reader=pypdf.PdfReader(BytesIO(original),strict=True)
+    if reader.is_encrypted or type(xref)!=int or not 1<=xref<=10**6:raise ValueError("ordinary generation-zero image reference")
+    obj=reader.get_object(IndirectObject(xref,0,reader))
+    if not isinstance(obj,EncodedStreamObject) or obj.get("/Subtype")!="/Image" or obj.get("/Filter")!="/FlateDecode":
+        raise ValueError("ordinary Flate image stream required")
+    if any(k in obj for k in ("/Decode","/ImageMask","/SMask","/Mask","/Alternates","/SMaskInData")):
+        raise ValueError("unsupported mask or decode mapping")
+    if (obj.get("/Width"),obj.get("/Height"),obj.get("/ColorSpace"))!=(width,height,"/DeviceGray" if channels==1 else "/DeviceRGB"):
+        raise ValueError("approved shape and declared sample channels must agree")
+    bits=obj.get("/BitsPerComponent")
+    if not isinstance(bits,int) or bits not in (1,2,4,8):raise ValueError("packed bits per sample")
+    parms=obj.get("/DecodeParms")
+    if not isinstance(parms,DictionaryObject) or set(parms)!={"/Predictor","/Colors","/Columns","/BitsPerComponent"}:
+        raise ValueError("explicit predictor declaration required")
+    if parms.get("/Predictor") not in (1,2) or (parms.get("/Colors"),parms.get("/Columns"),parms.get("/BitsPerComponent"))!=(channels,width,bits):
+        raise ValueError("inconsistent predictor declarations")
+    packed_length=((width*channels*bits+7)//8)*height
+    raw=obj._data
+    # Qualify the plain zlib stream before library decompression. This is
+    # not a general sandbox or malicious-PDF validator.
+    dec=zlib.decompressobj();packed=dec.decompress(raw,packed_length+1)
+    if len(packed)!=packed_length or not dec.eof or dec.unconsumed_tail or dec.unused_data:
+        raise ValueError("unexpected compressed sample length or trailing data")
+    pypdf_samples=unpack(obj.get_data(),width,height,bits,channels)
+    with pymupdf.open(stream=original,filetype="pdf") as doc:
+        if doc.needs_pass or not doc.xref_is_image(xref) or doc.xref_stream_raw(xref)!=raw:
+            raise ValueError("independent image stream reference mismatch")
+        pix=pymupdf.Pixmap(doc,xref)
+        if (pix.width,pix.height,pix.n,pix.alpha)!=(width,height,channels,0):
+            raise ValueError("independent sample shape mismatch")
+        native=bytes(pix.samples)
+    if len(native)!=len(expected) or len(pypdf_samples)!=len(expected):raise ValueError("sample length mismatch")
+    errors=lambda actual:sum(x!=y for x,y in zip(actual,expected))
+    a,b=errors(pypdf_samples),errors(native)
+    return {"matched":a==b==0,"approved_png_sha256":digest,"pdf_sha256":hashlib.sha256(original).hexdigest(),
+            "xref":xref,"width":width,"height":height,"channels":channels,"bits":bits,"predictor":parms.get("/Predictor"),
+            "sample_count":len(expected),"pypdf_wrong_samples":a,"pymupdf_wrong_samples":b,
+            "pypdf_matches":a==0,"pymupdf_matches":b==0,
+            "decoders_agree":pypdf_samples==native,"scope":"selected image XObject raw 8-bit expanded samples, not page appearance"}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("approved",type=Path);p.add_argument("pdf",type=Path);p.add_argument("--xref",type=int,required=True)
+    p.add_argument("--require-approved-sha256",required=True);a=p.parse_args()
+    try:r=review(a.approved,a.pdf,a.xref,a.require_approved_sha256)
+    except Exception as error:p.exit(2,"image sample evidence unavailable: "+type(error).__name__+"\n")
+    print(json.dumps(r,sort_keys=True));return int(not r["matched"])
+if __name__=="__main__":raise SystemExit(main())

@@ -626,3 +626,11 @@ checks original source order, page-render equality and resolved local
 bookmark/link targets independently. Native pypdf and MuPDF reproduce a
 collision where identical merged page images hide links to the wrong
 source document. [Try the native synthetic merge trial](examples/PDF-MERGE-NAVIGATION-REVIEW.md#one-command-native-trial): `python -B -m examples.pdf_merge_trial` (pypdf and PyMuPDF).
+
+[Independent PDF image sample receipt](examples/PDF-IMAGE-SAMPLE-REVIEW.md):
+for a pinned original grayscale/RGB PNG and explicitly selected plain
+PDF image object, compare pypdf and PyMuPDF decoded samples separately.
+Six of 16 original packed-sample fixtures reproduce the reported
+low-bit TIFF predictor extraction discrepancy; all 16 native PyMuPDF
+arrays match. Read-only, not a visual or geometry guarantee, no
+upstream fix claimed.
