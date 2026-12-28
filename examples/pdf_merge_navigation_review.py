@@ -62,12 +62,12 @@ def read_plan(path,pin):
     return rows
 
 
-def inventory(raw):
+def inventory(raw,*,navigation_only=False):
     import pymupdf
     from pypdf import PdfReader
     from pypdf.generic import ArrayObject, IndirectObject, TextStringObject
     reader=PdfReader(BytesIO(raw),strict=True)
-    if reader.is_encrypted or not 1<=len(reader.pages)<=MAX_PAGES:
+    if reader.is_encrypted or not 1<=len(reader.pages)<=(512 if navigation_only else MAX_PAGES):
         raise ValueError("accessible bounded PDF required")
     pages={}
     for i,p in enumerate(reader.pages,1):
@@ -87,7 +87,7 @@ def inventory(raw):
             if target is None:raise ValueError("unresolved explicit target")
             return target
         raise ValueError("unsupported local destination")
-    links=[]
+    links=[];uri_count=0
     for i,p in enumerate(reader.pages,1):
         annotations=p.get("/Annots",[])
         annotations=annotations.get_object() if hasattr(annotations,"get_object") else annotations
@@ -108,6 +108,10 @@ def inventory(raw):
                 dest=a["/Dest"]
             elif "/A" in a and "/Dest" not in a:
                 action=a["/A"]
+                if navigation_only and action.get("/S")=="/URI" and "/Next" not in action:
+                    uri_count+=1
+                    if uri_count>10000:raise ValueError("excluded URI budget")
+                    continue
                 if action.get("/S")!="/GoTo" or "/Next" in action:
                     raise ValueError("unsupported link action")
                 dest=action.get("/D")
@@ -146,13 +150,17 @@ def inventory(raw):
                 raise ValueError("unresolved bookmark in independent reader")
             toc.append((level,title,page))
         if toc!=outline:raise ValueError("readers disagree on ordered bookmarks")
-        independent=[]
+        independent=[];independent_uri=0
         for i,p in enumerate(doc,1):
             for link in p.get_links():
+                if navigation_only and link.get("kind")==pymupdf.LINK_URI:
+                    independent_uri+=1
+                    continue
                 page=link.get("page")
                 if link.get("kind") not in (pymupdf.LINK_GOTO,pymupdf.LINK_NAMED) or type(page) is not int or not 0<=page<len(doc):
                     raise ValueError("unresolved or nonlocal link in independent reader")
                 independent.append((i,page+1))
+            if navigation_only:continue
             r=p.rect
             estimate=math.ceil(r.width)*math.ceil(r.height)
             if not 1<=estimate<=2_000_000:raise ValueError("page render budget")
@@ -162,14 +170,17 @@ def inventory(raw):
             rendered.append((pix.width,pix.height,digest(pix.samples)))
         if Counter(independent)!=Counter((page,target) for page,_,target in links):
             raise ValueError("readers disagree on local link targets")
-    return {"page_count":len(pages),"rendered":rendered,"outline":outline,"links":sorted(links)}
+        if navigation_only and independent_uri!=uri_count:raise ValueError("readers disagree on excluded URI count")
+    result={"page_count":len(pages),"rendered":rendered,"outline":outline,"links":sorted(links)}
+    if navigation_only:result["excluded_uri_count"]=uri_count
+    return result
 
 
-def expected_sources(plan, source_root, candidate=None):
+def expected_sources(plan, source_root, candidate=None,*,navigation_only=False):
     source_root=Path(source_root).resolve(strict=True)
     source_cache={}
     baseline=[];outline=[];links=[];owners=[]
-    offset=0
+    offset=0;uri_count=0
     for row in plan:
         path=source_root
         for component in PurePosixPath(row["path"]).parts:
@@ -181,23 +192,26 @@ def expected_sources(plan, source_root, candidate=None):
             raise ValueError("unsafe source path")
         raw=bounded(path)
         if digest(raw)!=row["sha256"]:raise ValueError("source hash mismatch")
-        if row["sha256"] not in source_cache:source_cache[row["sha256"]]=inventory(raw)
+        if row["sha256"] not in source_cache:source_cache[row["sha256"]]=inventory(raw,navigation_only=navigation_only)
         doc=source_cache[row["sha256"]]
-        if offset+doc["page_count"]>MAX_PAGES:raise ValueError("total source page budget")
+        if offset+doc["page_count"]>(512 if navigation_only else MAX_PAGES):raise ValueError("total source page budget")
         baseline.extend(doc["rendered"])
         outline.extend((level,digest(title.encode("utf8")),target+offset) for level,title,target in doc["outline"])
         links.extend((page+offset,box,target+offset) for page,box,target in doc["links"])
         owners.extend([row["id"]]*doc["page_count"])
         offset+=doc["page_count"]
+        if navigation_only:uri_count+=doc["excluded_uri_count"]
     if not outline and not links:raise ValueError("approved navigation required")
     if len(outline)>10000 or len(links)>10000:raise ValueError("source navigation budget")
-    return {"rendered":baseline,"outline":outline,"links":sorted(links),"owners":owners}
+    result={"rendered":baseline,"outline":outline,"links":sorted(links),"owners":owners}
+    if navigation_only:result["excluded_uri_count"]=uri_count
+    return result
 
 
-def compare_expected(expected, raw_candidate):
+def compare_expected(expected, raw_candidate,*,navigation_only=False):
     baseline,outline,links,owners=(expected[k] for k in ("rendered","outline","links","owners"))
-    offset=len(baseline)
-    result=inventory(raw_candidate)
+    offset=len(owners) if navigation_only else len(baseline)
+    result=inventory(raw_candidate,navigation_only=navigation_only)
     result["outline"]=[(level,digest(title.encode("utf8")),target) for level,title,target in result["outline"]]
     image_match=baseline==result["rendered"]
     bookmark_match=outline==result["outline"]
@@ -219,23 +233,31 @@ def compare_expected(expected, raw_candidate):
         b=result["outline"][i-1] if i<=len(result["outline"]) else None
         bookmark_rows.append({"bookmark_ordinal":i,"expected_target":a[2] if a else None,
                               "received_target":b[2] if b else None})
-    return {"matches":image_match and bookmark_match and link_match,
+    report={"matches":image_match and bookmark_match and link_match,
             "expected_pages":offset,"received_pages":result["page_count"],
             "rendered_pages_match":image_match,"different_rendered_pages":diffs(baseline,result["rendered"]),
             "bookmarks_match":bookmark_match,"bookmark_differences":bookmark_rows,
             "links_match":link_match,"link_differences":link_rows,
             "scope":"whole-document-concatenation-local-navigation-and-72dpi-page-render"}
+    if navigation_only:
+        report.update(matches=offset==result["page_count"] and bookmark_match and link_match,
+                      rendered_pages_match=None,different_rendered_pages=None,
+                      excluded_source_uri_links=expected["excluded_uri_count"],
+                      excluded_candidate_uri_links=result["excluded_uri_count"],
+                      scope="whole-document-concatenation-local-navigation-only; no page render or external URI verification")
+    return report
 
 
-def review(plan, source_root, candidate):
-    expected=expected_sources(plan, source_root, candidate)
-    return compare_expected(expected,bounded(candidate))
+def review(plan, source_root, candidate,*,navigation_only=False):
+    expected=expected_sources(plan, source_root, candidate,navigation_only=navigation_only)
+    return compare_expected(expected,bounded(candidate),navigation_only=navigation_only)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest",type=Path);p.add_argument("source_root",type=Path);p.add_argument("candidate",type=Path)
     p.add_argument("--require-manifest-sha256",required=True)
+    p.add_argument("--local-navigation-only",action="store_true",help="no page raster comparison; explicitly exclude URI links, up to 512 pages")
     args=p.parse_args()
     try:
         from pypdf.errors import PdfReadError
@@ -243,7 +265,7 @@ def main():
         p.exit(2,"merge navigation review unavailable\n")
     try:
         plan=read_plan(args.manifest,args.require_manifest_sha256)
-        report=review(plan,args.source_root,args.candidate)
+        report=review(plan,args.source_root,args.candidate,navigation_only=args.local_navigation_only)
     except (ImportError,OSError,ValueError,TypeError,RuntimeError,AttributeError,KeyError,RecursionError,OverflowError,PdfReadError):
         p.exit(2,"merge navigation review unavailable\n")
     print(json.dumps(report,sort_keys=True))

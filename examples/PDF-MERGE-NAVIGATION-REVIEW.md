@@ -129,3 +129,41 @@ A wrong contract pin or existing output is refused, and an invalid
 renderer/version or target page cannot be accepted. No source document
 is rewritten. The existing whole-document/local-navigation scope and
 limitations apply unchanged.
+
+## Real 117-page public sample: local navigation only
+
+A separate opt-in `--local-navigation-only` supports up to 512 total
+pages, excludes ordinary URI links explicitly (counts recorded with both
+readers agreeing), and does not render pages. The original strict
+full-packet review and compact contract remain unchanged. Other external
+actions, unresolved local targets or parser disagreement are refused.
+A match here means page count and checked local navigation match, **not**
+page order/appearance, external URL integrity, or complete PDF acceptance.
+
+The public issue cites [GeoTopo.pdf at a pinned source revision](https://github.com/py-pdf/sample-files/blob/ef81aaf7595f8662f063375a9cd5cb6671ffb295/009-pdflatex-geotopo/GeoTopo.pdf).
+Use its original bytes; no sample is bundled. The SHA-256 is
+`a0b9242aef9b5a2c4850160cc9aaf64f5c7b8be705d6872ae28aebf5ab512540`.
+Local pypdf 7.4.2 and MuPDF 1.26.6 independently resolve its 480 local
+links and 35 bookmarks. The earlier full mode refuses the source's
+29 URI links; doubling it also exceeds the original 128-page limit.
+With the explicit narrower review, the native append-once control
+passes; appending it twice produces exactly:
+
+| Copies | Pages | Wrong local links | Wrong bookmarks | Excluded URI links |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 117 | 0 | 0 | 29 |
+| 2 | 234 | 480 | 35 | 58 |
+
+All 480 local link differences are owned by the second approved copy.
+The review skips visual checking and does not open or inspect targets
+of the URI links. This reproduces the reported case and demonstrates
+the diagnostic, not a repair of the upstream library.
+Run with pypdf 7.4.2 and PyMuPDF 1.26.6:
+
+```sh
+python -B -m examples.pdf_merge_public_navigation_replay /path/to/GeoTopo.pdf
+```
+
+For other explicitly approved files use the same pinned manifest as
+above with `--local-navigation-only`; the report's render fields are
+null rather than a fabricated pass.

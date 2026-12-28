@@ -121,6 +121,41 @@ class MergeNavigationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):validate(invalid)
             self.assertEqual(contract.read_bytes(),witness)
 
+    def test_navigation_only_excludes_uri_without_weakening_full_review(self):
+        from pypdf import PdfWriter
+        from pypdf.annotations import Link
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);sources=root/"approved";sources.mkdir()
+            paths=[]
+            for label,target in (("A",1),("B",2)):
+                src=sources/f"{label}.pdf"
+                w=PdfWriter(clone_from=BytesIO(make_source(label,target,f"{label}-section.1","action")))
+                w.add_annotation(0,Link(rect=(5,5,10,10),url="https://fixture.invalid/example"))
+                with src.open("wb") as f:w.write(f)
+                paths.append(src)
+            plan=[{"id":str(i),"path":p.name,"sha256":sha(p)} for i,p in enumerate(paths)]
+            merged=root/"merged.pdf";w=PdfWriter()
+            for p in paths:w.append(p)
+            with merged.open("wb") as f:w.write(f)
+            with self.assertRaises(ValueError):review(plan,sources,merged)
+            r=review(plan,sources,merged,navigation_only=True)
+            self.assertTrue(r["matches"]);self.assertIsNone(r["rendered_pages_match"])
+            self.assertEqual(r["excluded_source_uri_links"],2);self.assertEqual(r["excluded_candidate_uri_links"],2)
+            manifest=root/"plan.json";manifest.write_text(json.dumps(plan),encoding="utf8")
+            p=subprocess.run([sys.executable,"-B","-m","examples.pdf_merge_navigation_review",
+                              str(manifest),str(sources),str(merged),"--require-manifest-sha256",sha(manifest),
+                              "--local-navigation-only"],capture_output=True,timeout=30)
+            self.assertEqual(p.returncode,0,p.stderr);self.assertEqual(json.loads(p.stdout),r)
+            # Repeat one source: local targets collide even though excluded URI count agrees.
+            bad=root/"bad.pdf";w=PdfWriter()
+            for _ in range(2):w.append(paths[0])
+            with bad.open("wb") as f:w.write(f)
+            repeat=[plan[0],{**plan[0],"id":"second"}]
+            r=review(repeat,sources,bad,navigation_only=True)
+            self.assertFalse(r["matches"]);self.assertEqual(r["excluded_source_uri_links"],2)
+            self.assertEqual(len(r["link_differences"]),1)
+            self.assertIsNone(r["different_rendered_pages"])
+
     def test_manifest_invalid(self):
         with TemporaryDirectory() as tmp:
             p=Path(tmp)/"manifest.json"

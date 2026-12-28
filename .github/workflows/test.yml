@@ -49,12 +49,12 @@ jobs:
           python -c 'import json; a=json.load(open("observed-redaction-revision.json")); b=json.load(open("examples/pdf-redaction-revision-observed.json")); assert all(a[k]==b[k] for k in ("cases","source_unchanged"))'
           python -c "import unittest, fitz; assert fitz.VersionBind == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_page_label_review.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 1 and not result.skipped"
           python -c "import unittest, pypdfium2; assert str(pypdfium2.PYPDFIUM_INFO) == '5.13.0'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_page_label_pdfium.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 1 and not result.skipped"
-          python -c "import unittest, fitz; assert fitz.VersionBind == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_merge_navigation_review.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 3 and not result.skipped"
+          python -c "import unittest, fitz; assert fitz.VersionBind == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_merge_navigation_review.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 4 and not result.skipped"
       - name: Repeat named-destination merge navigation with upstream issue version
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
           python -m pip install --no-deps --target .merge-reader pypdf==7.4.2
-          PYTHONPATH=.merge-reader python -c "import unittest, pypdf, fitz; assert pypdf.__version__ == '7.4.2' and fitz.VersionBind == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_merge_navigation_review.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 3 and not result.skipped"
+          PYTHONPATH=.merge-reader python -c "import unittest, pypdf, fitz; assert pypdf.__version__ == '7.4.2' and fitz.VersionBind == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_merge_navigation_review.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 4 and not result.skipped"
           PYTHONPATH=.merge-reader python -B -m examples.pdf_merge_trial --json > observed-pdf-merge-trial.json
           python -c 'import json; assert json.load(open("observed-pdf-merge-trial.json")) == json.load(open("examples/pdf-merge-trial-observed.json"))'
       - name: Require independent packed PDF sample replay
