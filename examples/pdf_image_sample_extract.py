@@ -9,10 +9,33 @@ import re
 from examples.pdf_image_sample_receipt import read,qualify,MAX_SAMPLES
 
 def decode(packed,w,h,channels,bits,predictor):
-    if (bits not in (1,2,4,8) or channels not in (1,3) or predictor not in (1,2)
+    if (bits not in (1,2,4,8) or channels not in (1,3) or predictor not in (1,2,15)
         or type(w)!=int or type(h)!=int or not 1<=w*h*channels<=MAX_SAMPLES or w<1 or h<1):
         raise ValueError("unsupported sample shape")
     n=w*channels;stride=(n*bits+7)//8;mask=(1<<bits)-1
+    if predictor==15:
+        if len(packed)!=(stride+1)*h:raise ValueError("unexpected filtered samples")
+        bpp=(channels*bits+7)//8
+        previous=bytearray(stride);restored=bytearray()
+        for y in range(h):
+            offset=y*(stride+1);kind=packed[offset]
+            if kind>4:raise ValueError("unsupported PNG row filter")
+            current=bytearray(stride)
+            for i,diff in enumerate(packed[offset+1:offset+1+stride]):
+                left=current[i-bpp] if i>=bpp else 0
+                up=previous[i]
+                upper_left=previous[i-bpp] if i>=bpp else 0
+                if kind==0:prediction=0
+                elif kind==1:prediction=left
+                elif kind==2:prediction=up
+                elif kind==3:prediction=(left+up)//2
+                else:
+                    estimate=left+up-upper_left
+                    dl,du,dc=abs(estimate-left),abs(estimate-up),abs(estimate-upper_left)
+                    prediction=left if dl<=du and dl<=dc else up if du<=dc else upper_left
+                current[i]=(diff+prediction)&255
+            restored.extend(current);previous=current
+        packed=bytes(restored);predictor=1
     if len(packed)!=stride*h:raise ValueError("unexpected packed samples")
     out=bytearray()
     for y in range(h):

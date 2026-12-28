@@ -643,7 +643,14 @@ controls. The trusted PDF source hash is required; no input is changed.
 
 [Find image-object candidates before extraction](examples/PDF-IMAGE-SAMPLE-REVIEW.md#find-candidate-image-objects-before-extracting)
 using `python -B -m examples.pdf_image_inventory received.pdf`.
-Nine exact public sample PDFs yield 22 referenced objects, four plain
-Flate candidates and four independently verified exports; no low-bit
+Nine exact public sample PDFs yield 22 referenced objects, nine plain
+Flate candidates and nine independently verified exports; no low-bit
 TIFF predictor declarations in this selected corpus. References are
 not painted-image counts; other declarations remain unqualified.
+
+[Actual adaptive PNG predictor pairs](examples/PDF-IMAGE-SAMPLE-REVIEW.md#actual-public-adaptive-png-predictor-pairs-expose-a-separate-discrepancy):
+four pinned public image pairs compare identical unpredicted samples
+against explicit Predictor 15. Three low-bit pypdf arrays disagree
+by 104,035 samples in aggregate; independent packed-byte reconstruction,
+PyMuPDF and exported PNG all match each unpredicted array. The extractor
+now supports the narrow plain-Flate adaptive PNG subset.

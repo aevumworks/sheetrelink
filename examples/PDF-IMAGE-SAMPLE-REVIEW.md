@@ -51,7 +51,7 @@ evidence of a documented upstream issue, not a submitted fix.
 For a trusted, exact PDF snapshot and the same narrow plain-image subset,
 a separate extractor can restore TIFF horizontal differences directly
 from the bounded packed sample stream. It does not call pypdf's image
-decoder. It reconstructs per-component samples with modular arithmetic,
+decoder. For TIFF predictor 2 it reconstructs per-component samples with modular arithmetic,
 resets the history independently per row and channel, and expands
 the 1/2/4/8-bit sample values to 8-bit. An independently decoded
 PyMuPDF array must agree exactly before export. The PNG is encoded
@@ -96,15 +96,15 @@ decompress image streams or write output files.
 
 Plain Flate images with no DecodeParms now use the default predictor 1;
 an explicit dictionary still must match the exact supported fields.
-Palette, CMYK, compound filters, PNG predictors, masks and other
+Palette, CMYK, compound filters, PNG predictors 10–14, masks and other
 unsupported declarations do not qualify.
 
 In a bounded, deliberately selected set of nine existing
 [pypdf public sample PDFs](https://github.com/py-pdf/sample-files/tree/ef81aaf7595f8662f063375a9cd5cb6671ffb295)
 (906,668 bytes), the native inventory found 22 distinct referenced
-objects across 26 page resource references. Four plain Flate objects
-qualified for the extractor and all four independent exports agree.
-Six objects declare PNG predictors (excluded), and **none** declare the
+objects across 26 page resource references. Initially four plain Flate objects qualified. With explicit Predictor 15
+support, nine objects qualify and all nine independent exports agree.
+Six objects declare PNG predictors (one Brotli object remains excluded), and **none** declare the
 reported low-bit TIFF predictor boundary. These are a selected test
 corpus, not a random estimate of prevalence, and no public TIFF
 counterexample was found here. Public PDF bytes are not redistributed.
@@ -117,5 +117,37 @@ python -B -m examples.public_pdf_image_inventory_replay downloaded-pdfs
 ```
 
 The replay checks their byte SHA-256, inventories each and validates
-the four independently checked exports in disposable space.
+the nine independently checked exports in disposable space.
 [Recorded outcomes](public-pdf-image-inventory-observed.json).
+
+## Actual public adaptive PNG predictor pairs expose a separate discrepancy
+
+Two of the pinned public PDFs contain an unpredicted image and the same
+image with explicit PNG Predictor 15 on each tested page. Unlike TIFF
+horizontal differences, PNG filtering is defined on packed **bytes**:
+the distance to a prior pixel is rounded up to a complete byte, even
+for 1/2/4-bit samples. A row's filter byte chooses None, Sub, Up,
+Average or Paeth. We reconstruct each filtered row independently and
+only then unpack and expand samples.
+
+```sh
+python -B -m examples.public_png_predictor_replay downloaded-pdfs
+```
+
+All four paired unpredicted sample arrays agree with native PyMuPDF
+1.26.6, the new independent predictor reconstruction, and the exported
+PNG. In pypdf 7.4.2, the 8-bit RGB pair matches, while three low-bit
+grayscale pairs have 20,395, 36,156 and 47,484 differing samples out
+of 64,000 each. This is an observed discrepancy on existing public
+test PDFs, not a real-world prevalence estimate or an upstream fix.
+The pinned artifact replay uses the unpredicted raw samples as an
+independent reference. It does not redistribute the PDF files.
+
+The ordinary extractor now admits explicit Predictor 15 when the
+complete Flate declaration and bounds qualify. Each filtered row
+must have exactly its byte prefix plus packed image bytes, with filter
+type 0–4. Predictors 10–14, Brotli, palette/masks and other declarations
+remain excluded. 192 additional generated width/bit-depth/color/filter
+combinations, eight native PDF exports with mixed filters, and a
+malformed row/no-output control check reconstruction. [Exact public
+results](public-png-predictor-observed.json).

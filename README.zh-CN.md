@@ -118,5 +118,10 @@ pypdf 低位深 TIFF predictor 的6组出现794个颜色样本差异，PyMuPDF�
 16组真实PDF导出及384组位宽、通道、行边界组合均正确。没有独立原图时，仅表示两种解码一致。
 
 [PDF图像对象候选清单](examples/PDF-IMAGE-SAMPLE-REVIEW.md#find-candidate-image-objects-before-extracting)：
-9份固定公开样本含22个引用对象、26次页面资源引用，4个候选均经独立导出验证一致。
+9份固定公开样本含22个引用对象、26次页面资源引用；初版4个候选均经独立导出验证一致，扩展后见下文。
 这组样本没有低位深TIFF predictor声明，不能据此估计真实文档普遍性。
+
+[真实公开 PNG predictor 对照](examples/PDF-IMAGE-SAMPLE-REVIEW.md#actual-public-adaptive-png-predictor-pairs-expose-a-separate-discrepancy)：
+四组固定公开样本中3个低位深图像的pypdf解码合计104,035个样本不同；
+以同页无预测器的原始数组为参考，独立打包字节重建、PyMuPDF及导出的PNG全部匹配。
+现支持明确的Flate Predictor15，候选清单更新为9个符合条件、全部独立导出一致。

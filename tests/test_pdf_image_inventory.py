@@ -38,9 +38,9 @@ class Inventory(unittest.TestCase):
         from examples.pdf_sample_predictor_replay import fixture,pdf
         raw,encoded,expected=fixture(13,7,2,3)
         with TemporaryDirectory() as tmp:
-            p=Path(tmp)/"fixture.pdf";p.write_bytes(pdf(13,7,2,3,raw,15))
+            p=Path(tmp)/"fixture.pdf";p.write_bytes(pdf(13,7,2,3,raw,14))
             run=subprocess.run([sys.executable,"-B","-m","examples.pdf_image_inventory",str(p)],cwd=Path(__file__).resolve().parents[1],capture_output=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stderr)
             result=json.loads(run.stdout);self.assertEqual(result["declaration_candidates"],0)
-            self.assertEqual(result["images"][0]["predictor"],15)
+            self.assertEqual(result["images"][0]["predictor"],14)
             self.assertIn("no display",result["scope"])

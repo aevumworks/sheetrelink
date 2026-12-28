@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "bits": 8,
+      "channels": 3,
+      "export_correct": true,
+      "independent_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "path": "031-png-predictors/png-predictors.pdf",
+      "plain_xref": 6,
+      "png_xref": 7,
+      "pypdf_wrong_samples": 0,
+      "sample_count": 192000
+    },
+    {
+      "bits": 1,
+      "channels": 1,
+      "export_correct": true,
+      "independent_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "path": "032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf",
+      "plain_xref": 6,
+      "png_xref": 7,
+      "pypdf_wrong_samples": 20395,
+      "sample_count": 64000
+    },
+    {
+      "bits": 2,
+      "channels": 1,
+      "export_correct": true,
+      "independent_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "path": "032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf",
+      "plain_xref": 10,
+      "png_xref": 11,
+      "pypdf_wrong_samples": 36156,
+      "sample_count": 64000
+    },
+    {
+      "bits": 4,
+      "channels": 1,
+      "export_correct": true,
+      "independent_wrong_samples": 0,
+      "native_wrong_samples": 0,
+      "path": "032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf",
+      "plain_xref": 14,
+      "png_xref": 15,
+      "pypdf_wrong_samples": 47484,
+      "sample_count": 64000
+    }
+  ],
+  "network_in_replay": false,
+  "public_repository_commit": "ef81aaf7595f8662f063375a9cd5cb6671ffb295"
+}

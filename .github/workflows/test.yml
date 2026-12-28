@@ -69,3 +69,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
           PYTHONPATH=.merge-reader python -c "import unittest, pypdf, pymupdf; assert pypdf.__version__ == '7.4.2' and pymupdf.__version__ == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_image_inventory.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 2 and not result.skipped"
+      - name: Require native adaptive PNG predictor extraction
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          PYTHONPATH=.merge-reader python -c "import unittest, pypdf, pymupdf; assert pypdf.__version__ == '7.4.2' and pymupdf.__version__ == '1.26.6'; suite=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_png_predictor_extract.py'); result=unittest.TextTestRunner(verbosity=2).run(suite); assert result.wasSuccessful() and result.testsRun == 2 and not result.skipped"

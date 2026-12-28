@@ -42,7 +42,7 @@ def declared_parameters(obj):
     parms=obj.get("/DecodeParms")
     if not isinstance(parms,DictionaryObject) or set(parms)!={"/Predictor","/Colors","/Columns","/BitsPerComponent"}:
         raise ValueError("explicit predictor declaration required")
-    if parms.get("/Predictor") not in (1,2) or (parms.get("/Colors"),parms.get("/Columns"),parms.get("/BitsPerComponent"))!=(channels,width,bits):
+    if parms.get("/Predictor") not in (1,2,15) or (parms.get("/Colors"),parms.get("/Columns"),parms.get("/BitsPerComponent"))!=(channels,width,bits):
         raise ValueError("inconsistent predictor declarations")
     return int(width),int(height),channels,int(bits),int(parms.get("/Predictor"))
 
@@ -54,13 +54,16 @@ def qualify(original,xref):
     if reader.is_encrypted or type(xref)!=int or not 1<=xref<=10**6:raise ValueError("ordinary generation-zero image reference")
     obj=reader.get_object(IndirectObject(xref,0,reader))
     width,height,channels,bits,predictor=declared_parameters(obj)
-    packed_length=((width*channels*bits+7)//8)*height
+    stride=(width*channels*bits+7)//8
+    packed_length=(stride+int(predictor==15))*height
     raw=obj._data
     # Qualify the plain zlib stream before library decompression. This is
     # not a general sandbox or malicious-PDF validator.
     dec=zlib.decompressobj();packed=dec.decompress(raw,packed_length+1)
     if len(packed)!=packed_length or not dec.eof or dec.unconsumed_tail or dec.unused_data:
         raise ValueError("unexpected compressed sample length or trailing data")
+    if predictor==15 and any(packed[i]>4 for i in range(0,len(packed),stride+1)):
+        raise ValueError("unsupported PNG row filter")
     with pymupdf.open(stream=original,filetype="pdf") as doc:
         if doc.needs_pass or not doc.xref_is_image(xref) or doc.xref_stream_raw(xref)!=raw:
             raise ValueError("independent image stream reference mismatch")
