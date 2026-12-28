@@ -151,3 +151,35 @@ remain excluded. 192 additional generated width/bit-depth/color/filter
 combinations, eight native PDF exports with mixed filters, and a
 malformed row/no-output control check reconstruction. [Exact public
 results](public-png-predictor-observed.json).
+
+### Upstream status: the PNG discrepancy is already corrected on the checked main revision
+
+The published 7.4.2 reader and a fresh, clean upstream
+[pypdf main checkout at 94bc845](https://github.com/py-pdf/pypdf/tree/94bc845ca04d1cf417a27fecad2a6352a4d71d2a)
+both report version 7.4.2, but their decoder source hashes differ.
+The actual main checkout corrects all four public PNG image pairs:
+
+| Reader | PNG public pairs with differences | PNG wrong samples | TIFF synthetic cases with differences | TIFF wrong samples |
+| --- | ---: | ---: | ---: | ---: |
+| Published 7.4.2 | 3 / 4 | 104,035 | 6 / 16 | 794 |
+| Upstream 94bc845 | 0 / 4 | 0 | 6 / 16 | 794 |
+
+The independent PyMuPDF and direct reconstruction controls remain
+unchanged. The upstream [PNG implementation](https://github.com/py-pdf/pypdf/blob/94bc845ca04d1cf417a27fecad2a6352a4d71d2a/pypdf/_codecs/_predictors.py#L86-L90)
+rounds the bytes-per-pixel distance upward. The known TIFF issue
+#4703 remains a separate boundary on that checked snapshot.
+No new upstream issue or PR was submitted; this table explicitly
+distinguishes published behavior from already-corrected upstream code.
+
+With the pinned public PDFs, the exact trusted released package in
+a local import directory and an independently obtained clean
+checkout of the pinned upstream source, run:
+
+```sh
+python -B -m examples.pdf_predictor_version_matrix --pdfs downloaded-pdfs --release-dir local-pypdf742 --upstream-dir local-upstream-checkout
+```
+
+This locally executes trusted source in isolated child processes,
+checks import origin, source revision, clean checkout and decoder
+hashes, and compares the original packed samples and public pairs.
+No automatic network access. [Recorded matrix](pdf-predictor-version-matrix-observed.json).

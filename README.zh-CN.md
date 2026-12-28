@@ -125,3 +125,7 @@ pypdf 低位深 TIFF predictor 的6组出现794个颜色样本差异，PyMuPDF�
 四组固定公开样本中3个低位深图像的pypdf解码合计104,035个样本不同；
 以同页无预测器的原始数组为参考，独立打包字节重建、PyMuPDF及导出的PNG全部匹配。
 现支持明确的Flate Predictor15，候选清单更新为9个符合条件、全部独立导出一致。
+
+**版本复核：** 上游固定main源码94bc845已经修正公开PNG预测器差异（104,035→0），
+六组TIFF低位深测试仍有794样本不同。两份读取器均自报7.4.2，因此需要固定实际代码版本；
+没有重复提交上游。[对照矩阵](examples/PDF-IMAGE-SAMPLE-REVIEW.md#upstream-status-the-png-discrepancy-is-already-corrected-on-the-checked-main-revision)。

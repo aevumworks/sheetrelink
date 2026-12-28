@@ -654,3 +654,9 @@ against explicit Predictor 15. Three low-bit pypdf arrays disagree
 by 104,035 samples in aggregate; independent packed-byte reconstruction,
 PyMuPDF and exported PNG all match each unpredicted array. The extractor
 now supports the narrow plain-Flate adaptive PNG subset.
+
+**Version boundary:** [actual released versus upstream pypdf replay](examples/PDF-IMAGE-SAMPLE-REVIEW.md#upstream-status-the-png-discrepancy-is-already-corrected-on-the-checked-main-revision)
+shows that main at 94bc845 has already corrected all public PNG sample
+differences, while the six synthetic TIFF predictor mismatches persist.
+Both readers report 7.4.2; the exact decoder source, not merely its
+reported package version, identifies the observation.

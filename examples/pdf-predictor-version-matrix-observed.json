@@ -1,0 +1,65 @@
+{
+  "network_in_replay": false,
+  "note": "same reported package version does not identify the same decoder source",
+  "release": {
+    "decoder_source_sha256": "39932880113c9cb672a4f610a5d967d3b4115d6d5afe1220a8267b2535dc278f",
+    "native_png_wrong_samples": 0,
+    "native_tiff_wrong_samples": 0,
+    "png_pair_counts": [
+      {
+        "bits": 8,
+        "pypdf_wrong_samples": 0
+      },
+      {
+        "bits": 1,
+        "pypdf_wrong_samples": 20395
+      },
+      {
+        "bits": 2,
+        "pypdf_wrong_samples": 36156
+      },
+      {
+        "bits": 4,
+        "pypdf_wrong_samples": 47484
+      }
+    ],
+    "png_public_failed_pairs": 3,
+    "png_public_pairs": 4,
+    "png_public_wrong_samples": 104035,
+    "reported_version": "7.4.2",
+    "tiff_synthetic_cases": 16,
+    "tiff_synthetic_failed_cases": 6,
+    "tiff_synthetic_wrong_samples": 794
+  },
+  "upstream": {
+    "decoder_source_sha256": "4309a86b43f4c1b3e020988443c9ca84fa2d3a48336df2047f8fe35223a6959c",
+    "native_png_wrong_samples": 0,
+    "native_tiff_wrong_samples": 0,
+    "png_pair_counts": [
+      {
+        "bits": 8,
+        "pypdf_wrong_samples": 0
+      },
+      {
+        "bits": 1,
+        "pypdf_wrong_samples": 0
+      },
+      {
+        "bits": 2,
+        "pypdf_wrong_samples": 0
+      },
+      {
+        "bits": 4,
+        "pypdf_wrong_samples": 0
+      }
+    ],
+    "png_public_failed_pairs": 0,
+    "png_public_pairs": 4,
+    "png_public_wrong_samples": 0,
+    "reported_version": "7.4.2",
+    "tiff_synthetic_cases": 16,
+    "tiff_synthetic_failed_cases": 6,
+    "tiff_synthetic_wrong_samples": 794
+  },
+  "upstream_commit": "94bc845ca04d1cf417a27fecad2a6352a4d71d2a"
+}
