@@ -44,3 +44,35 @@ reported as proof of producer corruption. The fixture is independent
 evidence of a documented upstream issue, not a submitted fix.
 
 [Exact recorded native outcomes](pdf-sample-predictor-observed.json).
+
+## Export the selected samples even when the original PNG is unavailable
+
+For a trusted, exact PDF snapshot and the same narrow plain-image subset,
+a separate extractor can restore TIFF horizontal differences directly
+from the bounded packed sample stream. It does not call pypdf's image
+decoder. It reconstructs per-component samples with modular arithmetic,
+resets the history independently per row and channel, and expands
+the 1/2/4/8-bit sample values to 8-bit. An independently decoded
+PyMuPDF array must agree exactly before export. The PNG is encoded
+in memory, reopened and verified against the sample array, then written
+using exclusive creation to a new output filename.
+
+```sh
+python -B -m examples.pdf_image_sample_extract received.pdf --xref 4 --require-source-sha256 HEX --out recovered.png
+python -B -m examples.pdf_image_extract_trial
+```
+
+The input is the SHA-256 of the original PDF, not the approved PNG.
+A match means two decoding methods agree for the selected raw sample
+stream; without a separately approved original it is not proof of
+producer fidelity. If the two methods disagree, the extractor returns
+1 without writing. Wrong source pin, unsupported structure or existing
+output returns 2 without replacement. Like the read-only receipt, the
+extractor is not a hostile-PDF sandbox or a page renderer.
+
+All 16 actual PDF exports reopen with their original synthetic samples,
+including the six known pypdf failures. An additional 384 independently
+generated bit-depth, component, width, height and predictor combinations
+verify the reconstruction arithmetic, including partial-byte rows.
+A one-sample disagreement control writes nothing; incorrect source
+pin and existing output are also refused. [Recorded outcomes](pdf-image-extract-observed.json).

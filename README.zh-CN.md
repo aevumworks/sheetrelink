@@ -112,3 +112,7 @@ python -m examples.text_widget_review approved.pdf received.pdf --field note
 明确选择普通 Flate 图像对象，独立比较 pypdf 与 PyMuPDF 解码。16个原创测试中
 pypdf 低位深 TIFF predictor 的6组出现794个颜色样本差异，PyMuPDF全部正确。
 仅验收原始像素样本，不是渲染、图纸审查或修复。
+
+[原始图像独立提取](examples/PDF-IMAGE-SAMPLE-REVIEW.md#export-the-selected-samples-even-when-the-original-png-is-unavailable)：
+固定PDF摘要后直接重建打包的TIFF predictor样本，与PyMuPDF逐样本一致才写入新PNG。
+16组真实PDF导出及384组位宽、通道、行边界组合均正确。没有独立原图时，仅表示两种解码一致。

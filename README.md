@@ -634,3 +634,9 @@ Six of 16 original packed-sample fixtures reproduce the reported
 low-bit TIFF predictor extraction discrepancy; all 16 native PyMuPDF
 arrays match. Read-only, not a visual or geometry guarantee, no
 upstream fix claimed.
+
+For the same bounded plain-image scope, [independently checked PNG export](examples/PDF-IMAGE-SAMPLE-REVIEW.md#export-the-selected-samples-even-when-the-original-png-is-unavailable)
+reconstructs the packed TIFF predictor stream directly and requires exact
+PyMuPDF agreement before exclusive output creation. All 16 native PDF
+fixtures restore the original synthetic pixels, plus 384 arithmetic
+controls. The trusted PDF source hash is required; no input is changed.
