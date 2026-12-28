@@ -167,3 +167,28 @@ python -B -m examples.pdf_merge_public_navigation_replay /path/to/GeoTopo.pdf
 For other explicitly approved files use the same pinned manifest as
 above with `--local-navigation-only`; the report's render fields are
 null rather than a fabricated pass.
+
+### Share a compact local-navigation contract instead of the originals
+
+Use the explicit no-render mode on **both** capture and verify:
+
+```sh
+python -B -m examples.pdf_merge_navigation_contract capture approved.json approved-directory --require-manifest-sha256 MANIFEST_HEX --out nav.json --local-navigation-only
+python -B -m examples.pdf_merge_navigation_contract verify nav.json merged.pdf --require-contract-sha256 CONTRACT_HEX --local-navigation-only
+```
+
+The separate contract schema prevents accidental use of a weaker
+no-render contract as a normal full-acceptance contract. A missing flag
+at verification is rejected (exit 2). The contract contains page-owner
+identifiers, hashed bookmark titles, local link rectangles and target
+ordinals, and excluded URI counts, but not original PDF content or URI
+strings. These declarations may still be sensitive: share only with
+authorized reviewers. The source-free reviewer retains the independent
+contract hash and does not need the source PDFs or manifest.
+
+For the pinned public sample, capture for one copy produces a
+24,284-byte contract; two approved copies produce 49,083 bytes
+(compared with the 5.1 MiB original PDF). Both compact reviews
+agree exactly with the direct local-navigation-only checks, including
+all 480 incorrect links and 35 incorrect bookmarks in the repeated
+case. Visual acceptance is not implied; render fields remain null.

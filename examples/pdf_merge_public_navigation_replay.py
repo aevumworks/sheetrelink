@@ -28,10 +28,23 @@ def replay(source):
             p=subprocess.run(cmd,capture_output=True,timeout=60)
             assert p.returncode==count-1,p.stderr
             result=json.loads(p.stdout)
+            contract=root/f"contract-{count}.json"
+            prefix=[sys.executable,"-B","-m","examples.pdf_merge_navigation_contract"]
+            q=subprocess.run(prefix+["capture",str(plan),str(source.parent),"--require-manifest-sha256",sha(plan),
+                                      "--out",str(contract),"--local-navigation-only"],capture_output=True,timeout=60)
+            assert q.returncode==0,q.stderr
+            pin=sha(contract)
+            verify=prefix+["verify",str(contract),str(candidate),"--require-contract-sha256",pin]
+            assert subprocess.run(verify,capture_output=True,timeout=60).returncode==2
+            q=subprocess.run(verify+["--local-navigation-only"],capture_output=True,timeout=60)
+            assert q.returncode==count-1,q.stderr
+            compact=json.loads(q.stdout);assert compact.pop("contract_sha256")==pin and compact==result
+            assert contract.stat().st_size<source.stat().st_size
             rows.append({"copies":count,"pages":result["received_pages"],"bookmark_differences":len(result["bookmark_differences"]),
                          "local_link_differences":len(result["link_differences"]),"excluded_uri_links":result["excluded_candidate_uri_links"],
                          "changed_link_source_ids":sorted({x["source_id"] for x in result["link_differences"]}),
-                         "rendered_pages_match":result["rendered_pages_match"],"matched":result["matches"]})
+                         "rendered_pages_match":result["rendered_pages_match"],"matched":result["matches"],
+                         "compact_contract_bytes":contract.stat().st_size,"compact_review_matches_direct":True})
             assert sha(source)==PIN
         assert rows[0]["pages"]==117 and rows[0]["bookmark_differences"]==rows[0]["local_link_differences"]==0
         assert rows[1]["pages"]==234 and rows[1]["bookmark_differences"]==35 and rows[1]["local_link_differences"]==480

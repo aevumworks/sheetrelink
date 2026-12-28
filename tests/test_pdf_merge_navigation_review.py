@@ -156,6 +156,43 @@ class MergeNavigationTests(unittest.TestCase):
             self.assertEqual(len(r["link_differences"]),1)
             self.assertIsNone(r["different_rendered_pages"])
 
+    def test_navigation_only_contract_is_explicit_and_source_free(self):
+        from pypdf import PdfWriter
+        from pypdf.annotations import Link
+        from examples.pdf_merge_navigation_contract import validate
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);sources=root/"approved";sources.mkdir()
+            src=sources/"source.pdf"
+            w=PdfWriter(clone_from=BytesIO(make_source("A",1,"section.1","action")))
+            w.add_annotation(0,Link(rect=(5,5,10,10),url="https://fixture.invalid/example"))
+            with src.open("wb") as f:w.write(f)
+            merged=root/"merged.pdf";w=PdfWriter();w.append(src);w.append(src)
+            with merged.open("wb") as f:w.write(f)
+            plan=[{"id":str(i),"path":src.name,"sha256":sha(src)} for i in range(2)]
+            manifest=root/"plan.json";manifest.write_text(json.dumps(plan),encoding="utf8")
+            direct=review(plan,sources,merged,navigation_only=True)
+            self.assertFalse(direct["matches"])
+            contract=root/"nav.json";pin=sha(manifest)
+            prefix=[sys.executable,"-B","-m","examples.pdf_merge_navigation_contract"]
+            cap=prefix+["capture",str(manifest),str(sources),"--require-manifest-sha256",pin,"--out",str(contract)]
+            a=subprocess.run(cap,capture_output=True,timeout=30);self.assertEqual(a.returncode,2)
+            a=subprocess.run(cap+["--local-navigation-only"],capture_output=True,timeout=30)
+            self.assertEqual(a.returncode,0,a.stderr);self.assertEqual(json.loads(a.stdout)["pages"],6)
+            witness=contract.read_bytes()
+            self.assertNotIn(b"fixture.invalid",witness);self.assertNotIn(b"A heading",witness)
+            value=json.loads(witness);self.assertEqual(value["expected"]["rendered"],[])
+            with self.assertRaises(ValueError):validate(value)
+            for patch in ({"rendered":[[1,1,"a"*64]]},{"excluded_uri_count":-1},{"owners":["a"]*513}):
+                with self.assertRaises(ValueError):validate({**value,"expected":{**value["expected"],**patch}},navigation_only=True)
+            sources.rename(root/"archived");manifest.rename(root/"archived-plan.json")
+            verify=prefix+["verify",str(contract),str(merged),"--require-contract-sha256",sha(contract)]
+            a=subprocess.run(verify,capture_output=True,timeout=30);self.assertEqual(a.returncode,2)
+            a=subprocess.run(verify+["--local-navigation-only"],capture_output=True,timeout=30)
+            self.assertEqual(a.returncode,1,a.stderr);result=json.loads(a.stdout)
+            self.assertEqual(result.pop("contract_sha256"),sha(contract));self.assertEqual(result,direct)
+            a=subprocess.run(verify[:-1]+["0"*64,"--local-navigation-only"],capture_output=True,timeout=30)
+            self.assertEqual(a.returncode,2);self.assertEqual(contract.read_bytes(),witness)
+
     def test_manifest_invalid(self):
         with TemporaryDirectory() as tmp:
             p=Path(tmp)/"manifest.json"
