@@ -90,3 +90,12 @@ jobs:
           python -m pip install --no-deps --target .font-writer pymupdf==1.28.2
           PYTHONPATH=.font-writer:.merge-reader python -B -m examples.pdf_page_font_scope_replay > observed-font-1282.json
           python -c "import json;assert json.load(open('observed-font-1282.json'))==json.load(open('examples/pdf-page-font-scope-1282.json'))"
+      - name: Require native marked-content replacement text declaration replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          PYTHONPATH=.merge-reader python -B -m unittest discover -s tests -p test_pdf_actualtext_receipt.py -v
+          PYTHONPATH=.merge-reader python -B -m examples.pdf_actualtext_replay > observed-actualtext-1266.json
+          python -c "import json;assert json.load(open('observed-actualtext-1266.json'))==json.load(open('examples/pdf-actualtext-observed-1266.json'))"
+          PYTHONPATH=.font-writer:.merge-reader python -B -m unittest discover -s tests -p test_pdf_actualtext_receipt.py -v
+          PYTHONPATH=.font-writer:.merge-reader python -B -m examples.pdf_actualtext_replay > observed-actualtext-1282.json
+          python -c "import json;assert json.load(open('observed-actualtext-1282.json'))==json.load(open('examples/pdf-actualtext-observed.json'))"

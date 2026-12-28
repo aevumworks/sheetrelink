@@ -703,3 +703,9 @@ two real PyMuPDF versions silently save a stamp that references a font
 registered only in a nested form. Independent MuPDF/PDFium text reads
 miss the footer; a direct-page declaration check identifies the resource
 failure even though PDF save returned success.
+
+[Direct-page ActualText declaration receipt](examples/PDF-ACTUALTEXT-REVIEW.md):
+identical rendered pixels and one reader's identical text do not prove
+the same replacement-text declaration. Five native controls across two
+PyMuPDF versions and pypdf, with independently pinned approved PDF
+comparison and hash-only output (not PDF/UA certification).

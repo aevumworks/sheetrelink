@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "case": "none",
+      "declaration_match": false,
+      "pymupdf": "VISIBLE TOKEN",
+      "pypdf": "VISIBLE TOKEN",
+      "same_rendered_pixels": true
+    },
+    {
+      "case": "approved",
+      "declaration_match": true,
+      "pymupdf": "APPROVED",
+      "pypdf": "VISIBLE TOKEN",
+      "same_rendered_pixels": true
+    },
+    {
+      "case": "changed",
+      "declaration_match": false,
+      "pymupdf": "WRONG",
+      "pypdf": "VISIBLE TOKEN",
+      "same_rendered_pixels": true
+    },
+    {
+      "case": "named",
+      "declaration_match": true,
+      "pymupdf": "APPROVED",
+      "pypdf": "VISIBLE TOKEN",
+      "same_rendered_pixels": true
+    },
+    {
+      "case": "unicode",
+      "declaration_match": false,
+      "pymupdf": "\u7cbe\u786e\u7f16\u53f7",
+      "pypdf": "VISIBLE TOKEN",
+      "same_rendered_pixels": true
+    }
+  ],
+  "pymupdf": "1.28.2",
+  "pypdf": "7.4.2"
+}
