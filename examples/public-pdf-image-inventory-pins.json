@@ -1,0 +1,56 @@
+[
+  {
+    "path": "003-pdflatex-image/pdflatex-image.pdf",
+    "git_blob": "e185abd5c34c1f04328ea2ba2359279e48310245",
+    "sha256": "64c5bc35008015936ef3ff60f6ad268a713b5271727b72ef308f87b9b495646f",
+    "bytes": 74061
+  },
+  {
+    "path": "007-imagemagick-images/imagemagick-images.pdf",
+    "git_blob": "a5b13392a229a7442de81fb7a2d1e4cc432ecdc5",
+    "sha256": "0f2076573bfed1107300a2383b88bbbbc2b85a57f06b3ff478a0faa7ded57b4e",
+    "bytes": 16012
+  },
+  {
+    "path": "007-imagemagick-images/imagemagick-CCITTFaxDecode.pdf",
+    "git_blob": "e5cbe2043b0cb89540d2c2d746dc5eecdbcc1520",
+    "sha256": "cf6f94b533dc28974961fd62a67ebfc722224a0be8a4f0c4c91b26a522d5f70d",
+    "bytes": 1880
+  },
+  {
+    "path": "019-grayscale-image/grayscale-image.pdf",
+    "git_blob": "29af08a39fd033da506afae2759475d4cf90f0ed",
+    "sha256": "3adfd74b88cebcdd46c83f9b1d86b6995700233126b53e2f1fcacb40eab2dc84",
+    "bytes": 40115
+  },
+  {
+    "path": "023-cmyk-image/cmyk-image.pdf",
+    "git_blob": "c4ea523b393dafe26423a9ee21ce5bb88801d868",
+    "sha256": "5a5f76a951e403a5b357992789afc5164fd6c2914583741de7a1dd08ec029ab2",
+    "bytes": 443953
+  },
+  {
+    "path": "028-image-references-deduplication/wrong-references.pdf",
+    "git_blob": "fb33f104b811b70d9d8e134ff9eac10d3258577d",
+    "sha256": "16cb8e10bd59e30b4d350f11d0ed9c7d0bd7e7bb962a46022c89836e2aa44f63",
+    "bytes": 78772
+  },
+  {
+    "path": "031-png-predictors/png-predictors.pdf",
+    "git_blob": "7b699e73caec838a6e396e4f08b4b7b4d1056801",
+    "sha256": "26242e3cea1ca7435f698106e22e07b1a65a4b4e40d032be9c2f2a53f8033c69",
+    "bytes": 176798
+  },
+  {
+    "path": "032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf",
+    "git_blob": "eca5ad7e4ab6c3c2c553b5298fdba27acbb0a9f7",
+    "sha256": "5dacb4b1beba265db831852dd3013ea29b39f04cb1ff6a8810b574692c16ef90",
+    "bytes": 24700
+  },
+  {
+    "path": "033-brotli-predictors/brotli-predictors.pdf",
+    "git_blob": "12b2138ccdbb836dcfa93f4ce9750be874983fc7",
+    "sha256": "919949a45bab0e85849f2dca10ccb36ca7d3b9e6116c95a2ca76597aae2769f4",
+    "bytes": 50377
+  }
+]

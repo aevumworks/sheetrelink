@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 1,
+      "explicit_png_predictors_10_to_15": 0,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 1,
+      "path": "003-pdflatex-image/pdflatex-image.pdf",
+      "references": 1
+    },
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 6,
+      "explicit_png_predictors_10_to_15": 0,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 6,
+      "path": "007-imagemagick-images/imagemagick-images.pdf",
+      "references": 6
+    },
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 1,
+      "explicit_png_predictors_10_to_15": 0,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 1,
+      "path": "007-imagemagick-images/imagemagick-CCITTFaxDecode.pdf",
+      "references": 1
+    },
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 1,
+      "explicit_png_predictors_10_to_15": 0,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 1,
+      "path": "019-grayscale-image/grayscale-image.pdf",
+      "references": 1
+    },
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 1,
+      "explicit_png_predictors_10_to_15": 0,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 1,
+      "path": "023-cmyk-image/cmyk-image.pdf",
+      "references": 1
+    },
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 2,
+      "explicit_png_predictors_10_to_15": 0,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 3,
+      "path": "028-image-references-deduplication/wrong-references.pdf",
+      "references": 6
+    },
+    {
+      "declaration_candidates": 1,
+      "distinct_objects": 2,
+      "explicit_png_predictors_10_to_15": 1,
+      "independent_exports_agree": 1,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 1,
+      "path": "031-png-predictors/png-predictors.pdf",
+      "references": 2
+    },
+    {
+      "declaration_candidates": 3,
+      "distinct_objects": 6,
+      "explicit_png_predictors_10_to_15": 3,
+      "independent_exports_agree": 3,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 3,
+      "path": "032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf",
+      "references": 6
+    },
+    {
+      "declaration_candidates": 0,
+      "distinct_objects": 2,
+      "explicit_png_predictors_10_to_15": 2,
+      "independent_exports_agree": 0,
+      "low_bit_tiff_predictor_declarations": 0,
+      "pages": 1,
+      "path": "033-brotli-predictors/brotli-predictors.pdf",
+      "references": 2
+    }
+  ],
+  "external_files_redistributed": false,
+  "network_in_replay": false,
+  "pdfs": 9,
+  "public_repository_commit": "ef81aaf7595f8662f063375a9cd5cb6671ffb295",
+  "total_bytes": 906668
+}

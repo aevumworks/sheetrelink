@@ -640,3 +640,10 @@ reconstructs the packed TIFF predictor stream directly and requires exact
 PyMuPDF agreement before exclusive output creation. All 16 native PDF
 fixtures restore the original synthetic pixels, plus 384 arithmetic
 controls. The trusted PDF source hash is required; no input is changed.
+
+[Find image-object candidates before extraction](examples/PDF-IMAGE-SAMPLE-REVIEW.md#find-candidate-image-objects-before-extracting)
+using `python -B -m examples.pdf_image_inventory received.pdf`.
+Nine exact public sample PDFs yield 22 referenced objects, four plain
+Flate candidates and four independently verified exports; no low-bit
+TIFF predictor declarations in this selected corpus. References are
+not painted-image counts; other declarations remain unqualified.

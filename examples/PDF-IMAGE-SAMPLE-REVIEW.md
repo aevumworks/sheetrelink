@@ -26,7 +26,8 @@ image with an independently obtained byte SHA-256. Supply the
 generation-zero PDF image object reference explicitly, not a guessed
 page sequence. The reviewer reads the same PDF bytes into both
 decoders, checks exact dimensions, grayscale/RGB channel declaration,
-plain Flate and explicit predictor parameters, verifies both decoders
+plain Flate and explicit predictor parameters (or absent DecodeParms,
+which means no predictor), verifies both decoders
 reference the same raw compressed stream, and bounds the expanded
 packed sample length. It does not replace, export, or repair any
 content. Compare exact normalized 8-bit raw samples; there is no color
@@ -76,3 +77,45 @@ generated bit-depth, component, width, height and predictor combinations
 verify the reconstruction arithmetic, including partial-byte rows.
 A one-sample disagreement control writes nothing; incorrect source
 pin and existing output are also refused. [Recorded outcomes](pdf-image-extract-observed.json).
+
+## Find candidate image objects before extracting
+
+```sh
+python -B -m examples.pdf_image_inventory received.pdf
+```
+
+The scanner reports the input SHA-256 and distinct page-referenced
+image xrefs, referencing page numbers, filter, declared bit depth and
+predictor, and whether the declaration qualifies for the strict
+extractor subset. Repeated references are not distinct images.
+A declaration candidate is not yet verified or necessarily painted;
+unused resources can occur and inline images are excluded. This is
+not an exhaustive PDF object scan. Bounds: 16 MiB PDF, 1,000 pages,
+128 image objects and 4,096 resource references. It does not render,
+decompress image streams or write output files.
+
+Plain Flate images with no DecodeParms now use the default predictor 1;
+an explicit dictionary still must match the exact supported fields.
+Palette, CMYK, compound filters, PNG predictors, masks and other
+unsupported declarations do not qualify.
+
+In a bounded, deliberately selected set of nine existing
+[pypdf public sample PDFs](https://github.com/py-pdf/sample-files/tree/ef81aaf7595f8662f063375a9cd5cb6671ffb295)
+(906,668 bytes), the native inventory found 22 distinct referenced
+objects across 26 page resource references. Four plain Flate objects
+qualified for the extractor and all four independent exports agree.
+Six objects declare PNG predictors (excluded), and **none** declare the
+reported low-bit TIFF predictor boundary. These are a selected test
+corpus, not a random estimate of prevalence, and no public TIFF
+counterexample was found here. Public PDF bytes are not redistributed.
+
+Place the exact files identified by the [pinned source roster](public-pdf-image-inventory-pins.json)
+in a local directory, then run:
+
+```sh
+python -B -m examples.public_pdf_image_inventory_replay downloaded-pdfs
+```
+
+The replay checks their byte SHA-256, inventories each and validates
+the four independently checked exports in disposable space.
+[Recorded outcomes](public-pdf-image-inventory-observed.json).

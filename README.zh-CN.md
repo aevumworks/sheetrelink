@@ -116,3 +116,7 @@ pypdf 低位深 TIFF predictor 的6组出现794个颜色样本差异，PyMuPDF�
 [原始图像独立提取](examples/PDF-IMAGE-SAMPLE-REVIEW.md#export-the-selected-samples-even-when-the-original-png-is-unavailable)：
 固定PDF摘要后直接重建打包的TIFF predictor样本，与PyMuPDF逐样本一致才写入新PNG。
 16组真实PDF导出及384组位宽、通道、行边界组合均正确。没有独立原图时，仅表示两种解码一致。
+
+[PDF图像对象候选清单](examples/PDF-IMAGE-SAMPLE-REVIEW.md#find-candidate-image-objects-before-extracting)：
+9份固定公开样本含22个引用对象、26次页面资源引用，4个候选均经独立导出验证一致。
+这组样本没有低位深TIFF predictor声明，不能据此估计真实文档普遍性。

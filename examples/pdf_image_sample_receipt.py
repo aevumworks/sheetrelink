@@ -22,13 +22,8 @@ def unpack(raw,width,height,bits,channels):
     return bytes(((raw[y*stride+i*bits//8]>>(8-bits-i*bits%8))&mask)*255//mask
                  for y in range(height) for i in range(length))
 
-def qualify(original,xref):
-    import pypdf
-    import pymupdf
-    from pypdf.generic import IndirectObject,EncodedStreamObject,DictionaryObject
-    reader=pypdf.PdfReader(BytesIO(original),strict=True)
-    if reader.is_encrypted or type(xref)!=int or not 1<=xref<=10**6:raise ValueError("ordinary generation-zero image reference")
-    obj=reader.get_object(IndirectObject(xref,0,reader))
+def declared_parameters(obj):
+    from pypdf.generic import EncodedStreamObject,DictionaryObject
     if not isinstance(obj,EncodedStreamObject) or obj.get("/Subtype")!="/Image" or obj.get("/Filter")!="/FlateDecode":
         raise ValueError("ordinary Flate image stream required")
     if any(k in obj for k in ("/Decode","/ImageMask","/SMask","/Mask","/Alternates","/SMaskInData")):
@@ -41,11 +36,24 @@ def qualify(original,xref):
     if width*height*channels>MAX_SAMPLES:raise ValueError("sample budget")
     bits=obj.get("/BitsPerComponent")
     if not isinstance(bits,int) or bits not in (1,2,4,8):raise ValueError("packed bits per sample")
+    if "/DecodeParms" not in obj:
+        # For a plain Flate stream without DecodeParms, Predictor defaults to 1.
+        return int(width),int(height),channels,int(bits),1
     parms=obj.get("/DecodeParms")
     if not isinstance(parms,DictionaryObject) or set(parms)!={"/Predictor","/Colors","/Columns","/BitsPerComponent"}:
         raise ValueError("explicit predictor declaration required")
     if parms.get("/Predictor") not in (1,2) or (parms.get("/Colors"),parms.get("/Columns"),parms.get("/BitsPerComponent"))!=(channels,width,bits):
         raise ValueError("inconsistent predictor declarations")
+    return int(width),int(height),channels,int(bits),int(parms.get("/Predictor"))
+
+def qualify(original,xref):
+    import pypdf
+    import pymupdf
+    from pypdf.generic import IndirectObject
+    reader=pypdf.PdfReader(BytesIO(original),strict=True)
+    if reader.is_encrypted or type(xref)!=int or not 1<=xref<=10**6:raise ValueError("ordinary generation-zero image reference")
+    obj=reader.get_object(IndirectObject(xref,0,reader))
+    width,height,channels,bits,predictor=declared_parameters(obj)
     packed_length=((width*channels*bits+7)//8)*height
     raw=obj._data
     # Qualify the plain zlib stream before library decompression. This is
@@ -61,7 +69,7 @@ def qualify(original,xref):
             raise ValueError("independent sample shape mismatch")
         native=bytes(pix.samples)
     if len(native)!=width*height*channels:raise ValueError("native sample length mismatch")
-    return obj,packed,native,(int(width),int(height),channels,int(bits),int(parms.get("/Predictor")))
+    return obj,packed,native,(int(width),int(height),channels,int(bits),int(predictor))
 
 def review(approved,pdf,xref,pin):
     from PIL import Image
