@@ -16,9 +16,15 @@ def review(data, name, expected, rect, cells):
         if len(doc)!=1 or doc[0].rotation:raise ValueError("single unrotated page")
         page=doc[0]
         if not page.rect.contains(fitz.Rect(rect)):raise ValueError("approved rectangle outside page")
-        widgets=[w for w in page.widgets() if w.field_name==name]
+        all_widgets=list(page.widgets())
+        widgets=[w for w in all_widgets if w.field_name==name]
         if len(widgets)!=1:raise ValueError("unique widget required")
         widget=widgets[0]
+        target=fitz.Rect(rect)
+        if any(w.xref!=widget.xref and w.rect.intersects(target) for w in all_widgets):
+            raise ValueError("overlapping widgets")
+        if any(a.rect.intersects(target) for a in (page.annots() or ())):
+            raise ValueError("overlapping annotation")
         declaration=(widget.field_value==expected and bool(widget.field_flags & (1<<24)) and widget.text_maxlen==cells
                      and all(abs(a-b)<=.1 for a,b in zip(widget.rect,rect)))
         slots=[[] for _ in range(cells)]
@@ -33,14 +39,54 @@ def review(data, name, expected, rect, cells):
         correct=[v==[(c,True)] for v,c in zip(slots,expected)]
         # Raster corroboration: independent dark foreground per cell, excluding border.
         raster=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=fitz.Rect(x0+2,y0+2,x1-2,y1-2),alpha=False,annots=True)
-        pixels=raster.samples; populated=[False]*cells
+        background=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=fitz.Rect(x0+2,y0+2,x1-2,y1-2),alpha=False,annots=False)
+        if (background.x,background.y,background.width,background.height,background.n)!=(raster.x,raster.y,raster.width,raster.height,raster.n):
+            raise ValueError("raster geometry differs")
+        pixels=raster.samples; bare=background.samples; populated=[False]*cells
         for row in range(raster.height):
             for col in range(raster.width):
                 offset=(row*raster.width+col)*raster.n
-                if max(pixels[offset:offset+3])<100:
+                if max(pixels[offset:offset+3])<100 and max(bare[offset:offset+3])>=100:
                     pos=(raster.x+col+.5)/2
                     i=int((pos-x0)/step)
                     if 0<=i<cells:populated[i]=True
         return {"matched":declaration and all(correct) and all(populated),"stored_value_matches":declaration,
                 "correct_cells":sum(correct),"cells":cells,"extracted_digits":"".join(c for slot in slots for c,_ in slot),
                 "ink_cells":sum(populated)}
+
+
+def verify_file(data, plan_bytes, pin):
+    import hashlib,json
+    if type(plan_bytes) is not bytes or not 1<=len(plan_bytes)<=8192 or hashlib.sha256(plan_bytes).hexdigest()!=pin:
+        raise ValueError("approved policy digest")
+    def unique(items):
+        out={}
+        for k,v in items:
+            if k in out:raise ValueError("duplicate key")
+            out[k]=v
+        return out
+    def invalid(_):raise ValueError("nonfinite JSON")
+    plan=json.loads(plan_bytes.decode("utf8"),object_pairs_hook=unique,parse_constant=invalid)
+    if type(plan) is not dict or set(plan)!={"name","expected","rect","cells"} or type(plan["rect"]) is not list:
+        raise ValueError("approved field policy")
+    report=review(data,**plan)
+    # Do not expose user digits in CLI output; retain mismatch and counts.
+    del report["extracted_digits"]
+    return report|{"approved_sha256":pin,"pdf_sha256":hashlib.sha256(data).hexdigest()}
+
+def main():
+    import argparse,json
+    from pathlib import Path
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("pdf",type=Path);p.add_argument("approved",type=Path)
+    p.add_argument("--require-approved-sha256",required=True);a=p.parse_args()
+    try:
+        with a.pdf.open("rb") as f:data=f.read(32*1024*1024+1)
+        with a.approved.open("rb") as f:plan=f.read(8193)
+        r=verify_file(data,plan,a.require_approved_sha256)
+    except (ValueError,TypeError,OSError,RuntimeError,ImportError,OverflowError,RecursionError):
+        p.exit(2,"PDF comb appearance evidence unavailable\n")
+    print(json.dumps(r,sort_keys=True));return int(not r["matched"])
+
+if __name__=="__main__":
+    raise SystemExit(main())

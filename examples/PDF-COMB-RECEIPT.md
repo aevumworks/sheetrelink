@@ -27,3 +27,32 @@ python -B examples/pdf-comb-replay.py
 ```
 
 The report contains synthetic digits only. No user documents were used.
+
+## Verify a delivered PDF from an independently approved field policy
+
+`approved.json` specifies a single named field, expected full numeric
+value, approved rectangle in unrotated PyMuPDF page coordinates, and cell
+count, for example:
+
+```json
+{"name":"code","expected":"12345","rect":[40,74,190,92],"cells":5}
+```
+
+```sh
+python -m sheetrelink.pdf_comb_receipt delivered.pdf approved.json --require-approved-sha256 APPROVED_SHA256
+```
+
+Pin the policy independently. Exit 0 matches, 1 differs, 2 invalid or
+unavailable evidence. Neither file is written; the CLI reports counts,
+not the user's field digits.
+
+The raster check now compares the same crop with annotations enabled
+and disabled. Only newly dark interior pixels count toward a cell.
+Overlapping widgets/annotations are refused. A constructed control
+stores 12345, has all five page-content digits at the correct
+positions, but contains an empty widget appearance stream. Text
+extraction alone reports five correct cells. The independent
+annotation-on/off raster check detects zero newly dark cells and
+rejects this control in both tested pypdf versions. This does not
+establish exact glyph identity or complete rendering fidelity for
+arbitrary overlapping page content, fonts, or hidden text.

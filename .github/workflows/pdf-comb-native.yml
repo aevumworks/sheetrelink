@@ -1,9 +1,9 @@
 name: Native PDF comb field acceptance
 on:
   push:
-    paths: ['.github/workflows/pdf-comb-native.yml','sheetrelink/pdf_comb_receipt.py','examples/pdf-comb*','examples/PDF-COMB-RECEIPT.md']
+    paths: ['.github/workflows/pdf-comb-native.yml','sheetrelink/pdf_comb_receipt.py','tests/test_pdf_comb_receipt.py','examples/pdf-comb*','examples/PDF-COMB-RECEIPT.md']
   pull_request:
-    paths: ['.github/workflows/pdf-comb-native.yml','sheetrelink/pdf_comb_receipt.py','examples/pdf-comb*','examples/PDF-COMB-RECEIPT.md']
+    paths: ['.github/workflows/pdf-comb-native.yml','sheetrelink/pdf_comb_receipt.py','tests/test_pdf_comb_receipt.py','examples/pdf-comb*','examples/PDF-COMB-RECEIPT.md']
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pymupdf==1.26.6 reportlab==4.4.10 pypdf==${{ matrix.version }}
+      - run: python -B -m unittest discover -s tests -p test_pdf_comb_receipt.py
       - run: |
           python -B examples/pdf-comb-replay.py > actual.json
           python -c "import json;assert json.load(open('actual.json'))==json.load(open('examples/pdf-comb-${{ matrix.report }}-observed.json'))"
