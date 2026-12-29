@@ -1,0 +1,30 @@
+{
+  "cli_decisions": 24,
+  "counts": {
+    "all_shared/local/exit0": 3,
+    "all_shared/nested/exit1": 3,
+    "all_shared/owner/exit1": 3,
+    "bool_page": 1,
+    "duplicate_plan_key": 1,
+    "invalid_pdf": 1,
+    "pair_shared/local/exit0": 3,
+    "pair_shared/nested/exit1": 3,
+    "pair_shared/owner/exit0": 1,
+    "pair_shared/owner/exit1": 2,
+    "same_text_wrong_alias": 1,
+    "stale_plan_pin": 1,
+    "stale_source": 1
+  },
+  "examples": {
+    "same_text_wrong_alias": {
+      "different_alias_pages": [
+        0,
+        2
+      ],
+      "different_pages": []
+    }
+  },
+  "native_pairs": 19,
+  "pymupdf": "1.26.6",
+  "pypdf": "6.21.4"
+}

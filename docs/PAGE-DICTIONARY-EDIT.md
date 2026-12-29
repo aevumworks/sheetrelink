@@ -42,3 +42,38 @@ python -B -m unittest tests.test_pdf_page_dictionary_edit
 ```
 
 Repeat with `pymupdf==2.3` for the separate saved-observation report.
+
+## Use the read-only page-local acceptance CLI
+
+Provide the original PDF, the delivered PDF, and a separately approved
+JSON plan (page indices are zero-based):
+
+```json
+{"source_sha256":"<original PDF SHA-256>","dictionary":"/Example","field":"/Choice","page_index":1,"new_value":"中<&😀"}
+```
+
+Retain the plan's SHA-256 before the edit and invoke the independent
+reader (pypdf required, not PyMuPDF):
+
+```sh
+python -B examples/pdf_page_dictionary_edit.py approved.pdf delivered.pdf plan.json --require-plan-sha256 APPROVED_PLAN_SHA256
+```
+
+Exit 0 = selected flat dictionary and alias topology present as expected,
+1 = differs, 2 = invalid/unavailable. It rejects stale pins, duplicate
+plan keys, malformed or unsupported PDFs, and bool masquerading as a
+page index. Reports disclose digests, counts and positions, not values.
+No files are written. This is not a full-document integrity check or
+an authenticated editor provenance record.
+
+`python -B examples/pdf_page_dictionary_cli_replay.py` exercises 19
+actual three-page saved variants per PyMuPDF version and 24 subprocess
+checks including five invalid-evidence controls. Seven valid outputs
+pass, twelve differ, and five are unavailable per version. An especially
+useful negative control has **exactly identical flat dictionary strings
+on every page** to the correct copy-on-write result, but detaches an
+unrelated pair of shared page dictionaries. The text comparison has zero
+differences; the alias receipt independently detects pages 0 and 2.
+This is a contract for preserving the selected dictionary's sharing
+relationships, not a statement that every PDF edit must preserve all
+indirect references in a document.

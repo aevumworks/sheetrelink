@@ -29,3 +29,6 @@ jobs:
       - run: |
           PYTHONUTF8=1 python -B examples/pdf_page_dictionary_edit_replay.py > actual.json
           python -c "import json;assert json.load(open('actual.json',encoding='utf-8'))==json.load(open('examples/pdf-page-dictionary-${{ matrix.report }}-observed.json',encoding='utf-8'))"
+      - run: |
+          PYTHONUTF8=1 python -B examples/pdf_page_dictionary_cli_replay.py > cli.json
+          python -c "import json;assert json.load(open('cli.json',encoding='utf-8'))==json.load(open('examples/pdf-page-dictionary-cli-${{ matrix.report }}-observed.json',encoding='utf-8'))"
