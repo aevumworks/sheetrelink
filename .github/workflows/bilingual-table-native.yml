@@ -1,0 +1,30 @@
+name: Native bilingual PDF table extraction
+on:
+  push:
+    paths: ['.github/workflows/bilingual-table-native.yml','examples/pdf_table_export_receipt.py','examples/pdf_bilingual_table_replay.py','examples/bilingual-table/**','tests/test_pdf_table_export_receipt.py','examples/PDF-BILINGUAL-TABLE.md']
+  pull_request:
+    paths: ['.github/workflows/bilingual-table-native.yml','examples/pdf_table_export_receipt.py','examples/pdf_bilingual_table_replay.py','examples/bilingual-table/**','tests/test_pdf_table_export_receipt.py','examples/PDF-BILINGUAL-TABLE.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - {version: '1.26.6', report: '1266'}
+          - {version: '2.3', report: '23'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest discover -s tests -p test_pdf_table_export_receipt.py -v
+      - run: python -m pip install --no-deps pymupdf==${{ matrix.version }}
+      - run: python -m pip install numpy==2.3.5 networkx pyyaml psutil tabulate Pillow
+      - run: |
+          python -B -m examples.pdf_bilingual_table_replay > actual.json
+          python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/bilingual-table/observed-${{ matrix.report }}.json'))"
