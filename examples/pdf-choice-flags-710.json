@@ -1,0 +1,214 @@
+{
+  "version": "7.1.0",
+  "rows": [
+    {
+      "review": "not_integer",
+      "value": 0,
+      "mode": "plain",
+      "pdf_type": "FloatObject",
+      "raw_kind": "float",
+      "raw_value": "0",
+      "reported": 0,
+      "memory": "TypeError",
+      "reopened": "TypeError"
+    },
+    {
+      "review": "matched",
+      "value": 0,
+      "mode": "typed",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "0",
+      "reported": 0,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "not_integer",
+      "value": 0,
+      "mode": "real",
+      "pdf_type": "FloatObject",
+      "raw_kind": "float",
+      "raw_value": "0",
+      "reported": 0,
+      "memory": "TypeError",
+      "reopened": "TypeError"
+    },
+    {
+      "review": "absent_default",
+      "value": 0,
+      "mode": "omitted",
+      "pdf_type": "NoneType",
+      "raw_kind": "null",
+      "raw_value": "null",
+      "reported": 0,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 1,
+      "mode": "plain",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "1",
+      "reported": 1,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 1,
+      "mode": "typed",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "1",
+      "reported": 1,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 1,
+      "mode": "real",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "1",
+      "reported": 1,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 2,
+      "mode": "plain",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "2",
+      "reported": 2,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 2,
+      "mode": "typed",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "2",
+      "reported": 2,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 2,
+      "mode": "real",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "2",
+      "reported": 2,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 4,
+      "mode": "plain",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "4",
+      "reported": 4,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 4,
+      "mode": "typed",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "4",
+      "reported": 4,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 4,
+      "mode": "real",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "4",
+      "reported": 4,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 131072,
+      "mode": "plain",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "131072",
+      "reported": 131072,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 131072,
+      "mode": "typed",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "131072",
+      "reported": 131072,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 131072,
+      "mode": "real",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "131072",
+      "reported": 131072,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 2097152,
+      "mode": "plain",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "2097152",
+      "reported": 2097152,
+      "memory": "TypeError",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 2097152,
+      "mode": "typed",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "2097152",
+      "reported": 2097152,
+      "memory": "matched",
+      "reopened": "matched"
+    },
+    {
+      "review": "matched",
+      "value": 2097152,
+      "mode": "real",
+      "pdf_type": "NumberObject",
+      "raw_kind": "int",
+      "raw_value": "2097152",
+      "reported": 2097152,
+      "memory": "TypeError",
+      "reopened": "matched"
+    }
+  ]
+}
