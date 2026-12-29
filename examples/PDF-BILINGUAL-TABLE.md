@@ -42,3 +42,39 @@ python -B -m examples.pdf_bilingual_table_replay
 [1.26.6 observation](bilingual-table/observed-1266.json) ·
 [2.3 observation](bilingual-table/observed-23.json) ·
 [Fixture generator](bilingual-table/generate.py).
+
+## Produce a verified literal grid instead of relying on table order
+
+For an explicitly approved ordinary unrotated page, the companion
+extractor takes the pinned PDF, an independent physical grid of
+nonoverlapping top-left-coordinate rectangles, the literal expected
+Unicode cells and a stated edge-trimming policy. It never automatically
+discovers or reverses a table. It reads each approved rectangle and
+withholds a candidate if any cell disagrees with the approved values.
+
+```sh
+python -B -m examples.pdf_cell_grid_export extract document.pdf grid.json new.csv \
+  --format csv --require-plan-sha256 <approved-grid-plan-digest>
+python -S -B -m examples.pdf_cell_grid_export verify document.pdf grid.json new.csv \
+  --format csv --require-plan-sha256 <approved-grid-plan-digest>
+```
+
+The format can be JSON or CSV. The receiver checks the literal parsed
+grid, not the way a spreadsheet may infer numbers, dates or formulas;
+CSV alone has no embedded source identity. JSON carries the PDF digest.
+The plan is explicit about trimming either no whitespace or ASCII
+spaces/tabs/CR/LF at cell edges. No Unicode normalization, reversal,
+or numeric conversion is done. Use a new candidate pathname; existing
+files are refused. A failed disk write may leave an incomplete new file.
+No publication, measurement certification, geometry inference, or
+general OCR/Arabic correctness is claimed.
+
+The [LTR grid](bilingual-table/ltr-grid.json) and [RTL grid](bilingual-table/rtl-grid.json)
+are explicit rectangle plans for the included fictional source PDFs.
+The independent literal expected cells come from the generated document
+design, not the extractor. Both versions produce exact approved CSV
+and JSON (four cases per version); wrong Arabic text and overwriting
+existing outputs are refused. The original PDFs and plans are unchanged.
+
+[1.26.6 output receipts](bilingual-table/export-1266.json) ·
+[2.3 output receipts](bilingual-table/export-23.json).
