@@ -78,3 +78,28 @@ existing outputs are refused. The original PDFs and plans are unchanged.
 
 [1.26.6 output receipts](bilingual-table/export-1266.json) ·
 [2.3 output receipts](bilingual-table/export-23.json).
+
+## Independently check both reader outputs
+
+For a higher-confidence **read-only** check, supply the same independently approved
+grid and literal source values. PDFium 5.13.0 reads the same physical rectangles by
+converting the top-origin grid to a bottom-origin page. It is not a vote on which
+string is correct: even matching engines can agree on an incorrect value.
+
+```sh
+python -m pip install pypdfium2==5.13.0
+plan=examples/bilingual-table/ltr-grid.json
+python -m examples.pdf_cell_reader_agreement examples/bilingual-table/ltr.pdf "$plan" \
+  --require-plan-sha256 919853b91f5f3a679b104f18a6c08ac3dab18826d14365cac57294e6ebd1524f
+```
+
+Both engines match all 24 approved cells across the two fictional PDFs, with each
+of PyMuPDF 1.26.6 and 2.3. A separately changed literal plan is rejected even
+though both readers agree with each other; a stale plan digest is also rejected.
+The report identifies disagreement by cell coordinates, without printing text.
+Exit 0 means both readers matched the supplied grid; 1 means mismatch; 2 means
+evidence unavailable. This is scoped to explicit unrotated full-page rectangles,
+not automatic table discovery, arbitrary RTL normalization, OCR, or proof of
+the correctness of the external approved plan. No files are created or changed.
+
+Replay: `python -m examples.pdf_cell_reader_agreement_replay`.

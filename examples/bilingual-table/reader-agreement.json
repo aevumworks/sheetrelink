@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "both_match": 12,
+      "direction": "ltr",
+      "stale_plan_refused": true,
+      "wrong_plan_agree_wrong": 1
+    },
+    {
+      "both_match": 12,
+      "direction": "rtl",
+      "stale_plan_refused": true,
+      "wrong_plan_agree_wrong": 1
+    }
+  ]
+}
