@@ -1,0 +1,187 @@
+{
+  "cases": [
+    {
+      "cells": 3,
+      "correct_cells": 0,
+      "extracted_digits": "123",
+      "font": 0,
+      "ink_cells": 1,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 80
+    },
+    {
+      "cells": 3,
+      "correct_cells": 3,
+      "extracted_digits": "123",
+      "font": 12,
+      "ink_cells": 3,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 80
+    },
+    {
+      "cells": 3,
+      "correct_cells": 0,
+      "extracted_digits": "123",
+      "font": 0,
+      "ink_cells": 1,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 120
+    },
+    {
+      "cells": 3,
+      "correct_cells": 3,
+      "extracted_digits": "123",
+      "font": 12,
+      "ink_cells": 3,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 120
+    },
+    {
+      "cells": 3,
+      "correct_cells": 0,
+      "extracted_digits": "123",
+      "font": 0,
+      "ink_cells": 1,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 150
+    },
+    {
+      "cells": 3,
+      "correct_cells": 3,
+      "extracted_digits": "123",
+      "font": 12,
+      "ink_cells": 3,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 150
+    },
+    {
+      "cells": 5,
+      "correct_cells": 0,
+      "extracted_digits": "2345",
+      "font": 0,
+      "ink_cells": 2,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 80
+    },
+    {
+      "cells": 5,
+      "correct_cells": 5,
+      "extracted_digits": "12345",
+      "font": 12,
+      "ink_cells": 5,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 80
+    },
+    {
+      "cells": 5,
+      "correct_cells": 0,
+      "extracted_digits": "2345",
+      "font": 0,
+      "ink_cells": 2,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 120
+    },
+    {
+      "cells": 5,
+      "correct_cells": 5,
+      "extracted_digits": "12345",
+      "font": 12,
+      "ink_cells": 5,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 120
+    },
+    {
+      "cells": 5,
+      "correct_cells": 0,
+      "extracted_digits": "2345",
+      "font": 0,
+      "ink_cells": 2,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 150
+    },
+    {
+      "cells": 5,
+      "correct_cells": 5,
+      "extracted_digits": "12345",
+      "font": 12,
+      "ink_cells": 5,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 150
+    },
+    {
+      "cells": 8,
+      "correct_cells": 0,
+      "extracted_digits": "45678",
+      "font": 0,
+      "ink_cells": 4,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 80
+    },
+    {
+      "cells": 8,
+      "correct_cells": 8,
+      "extracted_digits": "12345678",
+      "font": 12,
+      "ink_cells": 8,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 80
+    },
+    {
+      "cells": 8,
+      "correct_cells": 0,
+      "extracted_digits": "45678",
+      "font": 0,
+      "ink_cells": 3,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 120
+    },
+    {
+      "cells": 8,
+      "correct_cells": 8,
+      "extracted_digits": "12345678",
+      "font": 12,
+      "ink_cells": 8,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 120
+    },
+    {
+      "cells": 8,
+      "correct_cells": 0,
+      "extracted_digits": "45678",
+      "font": 0,
+      "ink_cells": 3,
+      "matched": false,
+      "stored_value_matches": true,
+      "width": 150
+    },
+    {
+      "cells": 8,
+      "correct_cells": 8,
+      "extracted_digits": "12345678",
+      "font": 12,
+      "ink_cells": 8,
+      "matched": true,
+      "stored_value_matches": true,
+      "width": 150
+    }
+  ],
+  "pymupdf": "1.26.6",
+  "pypdf": "6.21.4",
+  "reportlab": "4.4.10"
+}
