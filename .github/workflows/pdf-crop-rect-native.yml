@@ -1,0 +1,27 @@
+name: Native PDF crop rectangle placement
+on:
+  push:
+    paths: ['.github/workflows/pdf-crop-rect-native.yml','examples/pdf_crop_rect_*.py','examples/pdf-crop-rect-*.json','tests/test_pdf_crop_rect_coordinates.py','examples/PDF-CROP-RECT-REVIEW.md']
+  pull_request:
+    paths: ['.github/workflows/pdf-crop-rect-native.yml','examples/pdf_crop_rect_*.py','examples/pdf-crop-rect-*.json','tests/test_pdf_crop_rect_coordinates.py','examples/PDF-CROP-RECT-REVIEW.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      matrix:
+        pymupdf: ['1.26.6', '2.3']
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pymupdf==${{ matrix.pymupdf }} pypdf==6.21.4
+      - run: python -S -B -m unittest tests.test_pdf_crop_rect_coordinates -v
+      - run: |
+          python -B examples/pdf_crop_rect_replay.py > /tmp/positions.json
+          diff -u "examples/pdf-crop-rect-${{ matrix.pymupdf }}.json" /tmp/positions.json

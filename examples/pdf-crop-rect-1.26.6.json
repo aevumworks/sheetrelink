@@ -1,0 +1,102 @@
+{
+  "cases": {
+    "inset/0": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    },
+    "inset/180": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "inset/270": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "inset/90": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "negative/0": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    },
+    "negative/180": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "negative/270": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "negative/90": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "positive/0": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    },
+    "positive/180": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "positive/270": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "positive/90": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 3,
+      "native_raster_wrong": 3
+    },
+    "zero/0": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    },
+    "zero/180": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    },
+    "zero/270": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    },
+    "zero/90": {
+      "cases": 3,
+      "explicit_wrong": 0,
+      "native_pdf_wrong": 0,
+      "native_raster_wrong": 0
+    }
+  },
+  "pymupdf": "1.26.6",
+  "pypdf": "6.21.4"
+}

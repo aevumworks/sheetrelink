@@ -10,6 +10,8 @@ SheetRelink learns a small visual matching model from the earlier PDF on your CP
 
 ![First page of the generated report. Before 3 matches After 1 after a quarter turn. Before 5 has two equally strong candidates and stays unresolved.](docs/review.png)
 
+**PDF positioning QA:** [Reproduce rotated crop-local rectangle placement](examples/PDF-CROP-RECT-REVIEW.md) with independent saved path and raster checks.
+
 ## Try it on six fictional drawings
 
 Use Python 3.10+ in a clean environment. From the extracted source directory, run
