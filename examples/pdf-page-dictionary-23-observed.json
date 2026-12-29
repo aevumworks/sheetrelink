@@ -1,0 +1,58 @@
+{
+  "counts": {
+    "direct/nested/match": 4,
+    "direct/owner/match": 4,
+    "direct/page_local/match": 4,
+    "separate/nested/different": 4,
+    "separate/owner/match": 4,
+    "separate/page_local/match": 4,
+    "shared/nested/different": 4,
+    "shared/owner/different": 4,
+    "shared/page_local/match": 4
+  },
+  "examples": {
+    "separate/nested": {
+      "different_alias_pages": [],
+      "different_pages": [
+        0
+      ],
+      "expected_first": "second",
+      "observed_choices": [
+        "fitz: replace me!",
+        "first"
+      ]
+    },
+    "shared/nested": {
+      "different_alias_pages": [
+        0,
+        1
+      ],
+      "different_pages": [
+        0,
+        1
+      ],
+      "expected_first": "second",
+      "observed_choices": [
+        "fitz: replace me!",
+        "fitz: replace me!"
+      ]
+    },
+    "shared/owner": {
+      "different_alias_pages": [
+        0,
+        1
+      ],
+      "different_pages": [
+        1
+      ],
+      "expected_first": "second",
+      "observed_choices": [
+        "second",
+        "second"
+      ]
+    }
+  },
+  "pymupdf": "2.3",
+  "pypdf": "6.21.4",
+  "trials": 36
+}

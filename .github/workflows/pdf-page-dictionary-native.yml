@@ -1,0 +1,31 @@
+name: Native PDF page dictionary edit
+on:
+  push:
+    paths: ['.github/workflows/pdf-page-dictionary-native.yml','examples/pdf_page_dictionary_edit*.py','examples/pdf-page-dictionary-*-observed.json','tests/test_pdf_page_dictionary_edit.py','docs/PAGE-DICTIONARY-EDIT.md']
+  pull_request:
+    paths: ['.github/workflows/pdf-page-dictionary-native.yml','examples/pdf_page_dictionary_edit*.py','examples/pdf-page-dictionary-*-observed.json','tests/test_pdf_page_dictionary_edit.py','docs/PAGE-DICTIONARY-EDIT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      matrix:
+        include:
+          - pymupdf: '1.26.6'
+            report: '1266'
+          - pymupdf: '2.3'
+            report: '23'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pymupdf==${{ matrix.pymupdf }} pypdf==6.21.4
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('tests.test_pdf_page_dictionary_edit')); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==2 and not r.skipped else 1)"
+      - run: |
+          PYTHONUTF8=1 python -B examples/pdf_page_dictionary_edit_replay.py > actual.json
+          python -c "import json;assert json.load(open('actual.json',encoding='utf-8'))==json.load(open('examples/pdf-page-dictionary-${{ matrix.report }}-observed.json',encoding='utf-8'))"
