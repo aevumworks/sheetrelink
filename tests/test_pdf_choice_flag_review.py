@@ -24,3 +24,29 @@ class ChoiceFlagReviewTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(),before)
             with self.assertRaises(ValueError):review(path,contract,"0"*64)
             self.assertEqual(contract.read_bytes(),raw)
+
+    def test_typed_preparation_neither_coerces_nor_mutates(self):
+        from pypdf.generic import NumberObject,FloatObject
+        from examples.pdf_choice_flag_prepare import prepare
+        from examples.pdf_choice_flag_prepare_replay import replay
+        for v in (0,1,2,4,131072,2097152):
+            coords=[1,2,3,4]
+            original={"/Subtype":"/Widget","/FT":"/Ch","/T":"Option","/Rect":coords,"/Ff":v}
+            for accepted in (v,NumberObject(v)):
+                original["/Ff"]=accepted
+                out=prepare(original,expected_name="Option",expected_flags=v)
+                self.assertIsNot(original,out);self.assertIs(out["/Rect"],coords)
+                self.assertIs(original["/Ff"],accepted)
+                self.assertIs(type(out["/Ff"]),NumberObject)
+                self.assertEqual(out["/Ff"],v)
+            for rejected in (float(v),FloatObject(v),str(v),bool(v),None,v+1,-1,2**32):
+                original["/Ff"]=rejected
+                with self.assertRaises(ValueError):prepare(original,expected_name="Option",expected_flags=v)
+                self.assertIs(original["/Ff"],rejected)
+        original["/Ff"]=0
+        for changed in ({"/Parent":None},{"/Kids":[]},{"/T":"Other"},{"/FT":"/Tx"},{"/Subtype":"/Link"}):
+            with self.assertRaises(ValueError):prepare({**original,**changed},expected_name="Option",expected_flags=0)
+        rows=replay()["rows"]
+        self.assertEqual(len(rows),12)
+        self.assertTrue(all(r["memory"]==r["reopened"]=="matched" and r["saved_flag_matched"]
+                            for r in rows if r["mode"]=="prepared"))

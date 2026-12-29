@@ -35,3 +35,28 @@ or arbitrary/hostile PDF conformance. No form values are printed.
 Native replay: `python -B -m examples.pdf_choice_flag_replay` with either
 pinned pypdf version and PyMuPDF 1.26.6. The captured JSON records the
 two fill stages, the independent stored type and receipt result.
+
+## Prevent the in-memory failure before saving
+
+For a freshly constructed plain dictionary representing a standalone
+choice widget, call the narrow preparation helper with the independently
+approved field name and numeric flags:
+
+```python
+from examples.pdf_choice_flag_prepare import prepare
+annotation = prepare(annotation, expected_name="Option", expected_flags=0)
+writer.add_annotation(page, annotation)
+```
+
+A new shallow dictionary explicitly carries a pypdf NumberObject for
+the approved integer flag; boolean, real, string, missing, changed, or
+out-of-range values are not coerced. Other objects are preserved by
+reference, not sanitized; the caller owns them. This is not a generic
+annotation validator and does not modify an existing PDF. In the paired
+native replay, all six prepared controls filled correctly both before
+and after saving on each version; the independent saved-file receipt
+matched all six. The six ordinary-input controls failed in memory on
+each tested version (and zero also failed after reopening).
+
+Run `python -B -m examples.pdf_choice_flag_prepare_replay` for the
+paired experiment and retain the saved-file receipt as a separate check.

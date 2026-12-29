@@ -3,6 +3,7 @@ import json,hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from examples.pdf_choice_flag_review import review
+from examples.pdf_choice_flag_prepare import prepare
 from pypdf import PdfReader,PdfWriter,__version__
 from pypdf.generic import DictionaryObject,NameObject,NumberObject,TextStringObject
 import pymupdf
@@ -11,6 +12,11 @@ def make(value,mode):
     p=w.add_blank_page(180,100)
     field={"/Subtype":"/Widget","/FT":"/Ch","/T":"Option","/Rect":[12,20,160,75],"/Opt":["Alpha","Beta"]}
     if mode!="omitted":field["/Ff"]=NumberObject(value) if mode=="typed" else float(value) if mode=="real" else value
+    if mode=="prepared":
+        original=field.copy()
+        field=prepare(field,expected_name="Option",expected_flags=value)
+        if type(original["/Ff"]) is not int or original["/Ff"]!=value:
+            raise ValueError("original field changed")
     w.add_annotation(p,field);w.reattach_fields(p)
     form=w.root_object["/AcroForm"]
     form[NameObject("/DA")]=TextStringObject("/Helvetica 10 Tf 0 g")

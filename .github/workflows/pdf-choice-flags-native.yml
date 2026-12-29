@@ -27,3 +27,6 @@ jobs:
       - run: |
           python -B -m examples.pdf_choice_flag_replay > actual.json
           python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/pdf-choice-flags-${{ matrix.report }}.json'))"
+      - run: |
+          python -B -m examples.pdf_choice_flag_prepare_replay > prepared.json
+          python -c "import json; assert json.load(open('prepared.json')) == json.load(open('examples/pdf-choice-flags-prepared-${{ matrix.report }}.json'))"
