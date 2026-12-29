@@ -1,0 +1,26 @@
+name: Native catalog attachment replacement
+on:
+  push:
+    paths: ['.github/workflows/catalog-replacement-native.yml','examples/catalog_attachment_replacement_review.py','tests/test_catalog_attachment_replacement_review.py','docs/CATALOG-ATTACHMENT-REPLACEMENT.md']
+  pull_request:
+    paths: ['.github/workflows/catalog-replacement-native.yml','examples/catalog_attachment_replacement_review.py','tests/test_catalog_attachment_replacement_review.py','docs/CATALOG-ATTACHMENT-REPLACEMENT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        pymupdf: ['1.26.6','2.3']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pymupdf==${{ matrix.pymupdf }} pypdf==6.21.4
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('tests.test_catalog_attachment_replacement_review')); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==2 and not r.skipped else 1)"
