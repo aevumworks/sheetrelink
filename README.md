@@ -709,3 +709,31 @@ identical rendered pixels and one reader's identical text do not prove
 the same replacement-text declaration. Five native controls across two
 PyMuPDF versions and pypdf, with independently pinned approved PDF
 comparison and hash-only output (not PDF/UA certification).
+
+### Explicit PDF print-preference delivery receipt
+
+Two PDFs may have identical page text and raster output yet differ in catalog
+print declarations. Compare selected explicit fields:
+
+```sh
+python -m examples.pdf_print_preference_review approved.pdf received.pdf \
+  --field /PrintScaling --field /Duplex --field /PickTrayByPDFSize \
+  --field /NumCopies --field /PrintPageRange
+```
+
+A two-page fictional PDF (text and rectangle on each page) emitted five
+explicit declarations. With native pypdf 6.21.4, appending those pages to a
+fresh writer dropped all five; cloning the document retained all five.
+Independent MuPDF 1.26.6 catalog reads confirmed the declarations and both
+page rasters and extracted texts were identical across the three files.
+Native controls additionally change each individual declaration, and reject
+unsupported selected values. Assertions run in ordinary and optimized Python.
+
+The receipt distinguishes a missing declaration from an explicitly declared
+value, even when a reader might choose a matching default. It compares only
+approved, selected catalog preferences and does not predict actual printer
+settings, output, scale or compliance. Page range is checked only as a bounded
+explicit index array, not page identity after document reordering. A match
+does not establish other document properties. Trusted local PDFs only.
+
+Run `python -m unittest discover -s tests -p test_pdf_print_preference_review.py -v`.
