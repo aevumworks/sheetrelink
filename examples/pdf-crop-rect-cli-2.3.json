@@ -1,0 +1,89 @@
+{
+  "cases": {
+    "inset/0/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "inset/0/native": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "inset/90/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "inset/90/native": {
+      "exit": 1,
+      "reason": "marker_mismatch"
+    },
+    "malformed-plan": {
+      "exit": 2,
+      "reason": "unavailable"
+    },
+    "missing-marker": {
+      "exit": 2,
+      "reason": "unavailable"
+    },
+    "negative/0/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "negative/0/native": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "negative/90/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "negative/90/native": {
+      "exit": 1,
+      "reason": "marker_mismatch"
+    },
+    "not-a-pdf": {
+      "exit": 2,
+      "reason": "unavailable"
+    },
+    "positive/0/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "positive/0/native": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "positive/90/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "positive/90/native": {
+      "exit": 1,
+      "reason": "marker_mismatch"
+    },
+    "stale-approval": {
+      "exit": 2,
+      "reason": "unavailable"
+    },
+    "wrong-rotation": {
+      "exit": 1,
+      "reason": "page_geometry_mismatch"
+    },
+    "zero/0/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "zero/0/native": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "zero/90/explicit": {
+      "exit": 0,
+      "reason": "match"
+    },
+    "zero/90/native": {
+      "exit": 0,
+      "reason": "match"
+    }
+  },
+  "pymupdf": "2.3"
+}

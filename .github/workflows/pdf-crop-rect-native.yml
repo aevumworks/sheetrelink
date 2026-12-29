@@ -20,8 +20,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pymupdf==${{ matrix.pymupdf }} pypdf==6.21.4
+      - run: python -m pip install pymupdf==${{ matrix.pymupdf }} pypdf==6.21.4 Pillow==13.0.0
       - run: python -S -B -m unittest tests.test_pdf_crop_rect_coordinates -v
       - run: |
           python -B examples/pdf_crop_rect_replay.py > /tmp/positions.json
           diff -u "examples/pdf-crop-rect-${{ matrix.pymupdf }}.json" /tmp/positions.json
+      - run: |
+          python -B examples/pdf_crop_rect_cli_replay.py > /tmp/cli-position.json
+          diff -u "examples/pdf-crop-rect-cli-${{ matrix.pymupdf }}.json" /tmp/cli-position.json
+      - name: Validate a second renderer independently
+        run: |
+          if ! command -v pdftoppm >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          python -B examples/pdf_crop_rect_poppler_replay.py > /tmp/poppler-position.json
+          python -c 'import json; r=json.load(open("/tmp/poppler-position.json")); assert (r["native"],r["native_wrong"],r["explicit"],r["explicit_wrong"])==(8,3,8,0)'

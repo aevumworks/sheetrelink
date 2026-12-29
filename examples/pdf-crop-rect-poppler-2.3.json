@@ -1,0 +1,8 @@
+{
+  "explicit": 8,
+  "explicit_wrong": 0,
+  "native": 8,
+  "native_wrong": 3,
+  "poppler": "pdftoppm version 26.05.0",
+  "pymupdf": "2.3"
+}
