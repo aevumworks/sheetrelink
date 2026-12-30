@@ -16,6 +16,14 @@ def inventory(path,reader_pair=READER_PAIRS[0]):
         raise ValueError("expected local PDF and supported reader pair")
     with path.open("rb") as source:raw=source.read(64*1024*1024+1)
     if len(raw)>64*1024*1024:raise ValueError("PDF byte budget")
+    return inventory_bytes(raw,reader_pair)
+
+
+def inventory_bytes(raw,reader_pair=READER_PAIRS[0]):
+    import pymupdf
+    from pypdf import PdfReader
+    if type(raw) is not bytes or len(raw)>64*1024*1024 or reader_pair not in READER_PAIRS:
+        raise ValueError("bounded PDF bytes and reader pair required")
     # Each reader sees the same captured bytes, not a separately reopened path.
     with pymupdf.open(stream=raw,filetype="pdf") as doc:
         r=PdfReader(io.BytesIO(raw),strict=True)

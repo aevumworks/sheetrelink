@@ -192,3 +192,5 @@ For the pinned public sample, capture for one copy produces a
 agree exactly with the direct local-navigation-only checks, including
 all 480 incorrect links and 35 incorrect bookmarks in the repeated
 case. Visual acceptance is not implied; render fields remain null.
+
+**Related check:** [explicit logical page labels after merging](PDF-MERGE-LABEL-REVIEW.md) uses the same pinned source manifest and independently verifies label delivery; the navigation receipt does not inspect the label declaration.
