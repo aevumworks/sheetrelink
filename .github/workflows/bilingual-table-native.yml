@@ -28,7 +28,7 @@ jobs:
       - run: |
           python -B -m examples.pdf_bilingual_table_replay > actual.json
           python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/bilingual-table/observed-${{ matrix.report }}.json'))"
-      - run: python -S -B -m unittest discover -s tests -p test_pdf_cell_grid_export.py -v
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests',pattern='test_pdf_cell_grid_export.py')); assert r.wasSuccessful() and r.testsRun==3 and not r.skipped"
       - run: |
           python -B -m examples.pdf_cell_grid_export_replay > export-actual.json
           python -c "import json; assert json.load(open('export-actual.json')) == json.load(open('examples/bilingual-table/export-${{ matrix.report }}.json'))"

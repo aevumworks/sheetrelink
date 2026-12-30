@@ -50,12 +50,15 @@ def extract(pdf,plan,pin):
         if page.rotation!=0 or any(any(abs(x-y)>0.001 for x,y in zip(rect,target))
                                     for rect in (page.rect,page.mediabox,page.cropbox)):
             raise ValueError("ordinary unrotated full media/crop page required")
+        # All cells belong to the same immutable page. get_textbox uses
+        # this exact default textpage when no explicit one is supplied.
+        textpage=page.get_textpage()
         grid=[]
         for row in p["boxes"]:
             line=[]
             for box in row:
                 if box[2]>width or box[3]>height:raise ValueError("cell outside page")
-                value=page.get_textbox(pymupdf.Rect(*box))
+                value=page.get_textbox(pymupdf.Rect(*box),textpage=textpage)
                 line.append(value.strip(" \t\r\n") if p["trim"]=="ascii_edges" else value)
             grid.append(line)
     data=enc({"pdf_sha256":sha(pdf),"rows":grid})
