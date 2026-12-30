@@ -358,6 +358,24 @@ returned 1. A combined value and flags change was identified separately.
 This checks reported flags, not actual viewer enforcement, validation,
 security restrictions or export behavior. It never edits either PDF.
 
+For an explicitly stored integer declaration, use the stricter opt-in:
+
+```sh
+python -m examples.text_widget_review approved.pdf received.pdf --field note --compare-stored-flags
+```
+
+The stricter mode additionally needs pypdf. The selected reference and
+received text widgets must be direct, standalone fields. The reference must contain an explicit nonnegative 32-bit integer
+`/Ff`. The result distinguishes `not_integer`, `invalid_integer`,
+`absent_default`, `changed` and `missing` from `same`. An omitted flag
+can be a legal PDF default; it is not the explicit declaration sought here.
+The numeric comparison above continues to accept equal parser-reported
+flags. In a synthetic cross-parser test, real zero and an omitted flag both
+had the same value and pixels as integer zero, but the stricter receipt
+detected the declaration differences. It also refuses out-of-range stored
+integers without relying on the parser-reported numeric value. This does not repair a file or
+certify its form behavior; inherited fields are outside this profile.
+
 ### Same visible sheet, different internal cross-reference
 
 A printed index or drawing callout may link to a different PDF page while
