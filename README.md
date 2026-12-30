@@ -765,3 +765,5 @@ explicit index array, not page identity after document reordering. A match
 does not establish other document properties. Trusted local PDFs only.
 
 Run `python -m unittest discover -s tests -p test_pdf_print_preference_review.py -v`.
+
+[PDF presentation review](examples/PDF-PRESENTATION-REVIEW.md): 10 native page transfers, static text/pixels identical, four omit explicit presentation declarations.

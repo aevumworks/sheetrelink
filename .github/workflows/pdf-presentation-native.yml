@@ -1,0 +1,24 @@
+name: Native PDF presentation declaration transfer
+on:
+  push:
+    paths: ['.github/workflows/pdf-presentation-native.yml','examples/pdf_presentation*.py','examples/pdf-presentation-observed.json','examples/PDF-PRESENTATION-REVIEW.md','tests/test_pdf_presentation_review.py']
+  pull_request:
+    paths: ['.github/workflows/pdf-presentation-native.yml','examples/pdf_presentation*.py','examples/pdf-presentation-observed.json','examples/PDF-PRESENTATION-REVIEW.md','tests/test_pdf_presentation_review.py']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pypdf==6.21.4 pymupdf==1.26.6
+      - run: python -B -m unittest discover -s tests -p test_pdf_presentation_review.py
+      - run: |
+          python -B -m examples.pdf_presentation_replay > actual.json
+          cmp actual.json examples/pdf-presentation-observed.json

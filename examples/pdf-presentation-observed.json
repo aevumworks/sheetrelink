@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "case": "none",
+      "changed": [],
+      "matched": true,
+      "pixels_equal": true,
+      "route": "pypdf",
+      "text_equal": true
+    },
+    {
+      "case": "none",
+      "changed": [],
+      "matched": true,
+      "pixels_equal": true,
+      "route": "pymupdf",
+      "text_equal": true
+    },
+    {
+      "case": "advance",
+      "changed": [],
+      "matched": true,
+      "pixels_equal": true,
+      "route": "pypdf",
+      "text_equal": true
+    },
+    {
+      "case": "advance",
+      "changed": [
+        "advance_duration"
+      ],
+      "matched": false,
+      "pixels_equal": true,
+      "route": "pymupdf",
+      "text_equal": true
+    },
+    {
+      "case": "dissolve",
+      "changed": [],
+      "matched": true,
+      "pixels_equal": true,
+      "route": "pypdf",
+      "text_equal": true
+    },
+    {
+      "case": "dissolve",
+      "changed": [
+        "transition"
+      ],
+      "matched": false,
+      "pixels_equal": true,
+      "route": "pymupdf",
+      "text_equal": true
+    },
+    {
+      "case": "both",
+      "changed": [],
+      "matched": true,
+      "pixels_equal": true,
+      "route": "pypdf",
+      "text_equal": true
+    },
+    {
+      "case": "both",
+      "changed": [
+        "advance_duration",
+        "transition"
+      ],
+      "matched": false,
+      "pixels_equal": true,
+      "route": "pymupdf",
+      "text_equal": true
+    },
+    {
+      "case": "wipe",
+      "changed": [],
+      "matched": true,
+      "pixels_equal": true,
+      "route": "pypdf",
+      "text_equal": true
+    },
+    {
+      "case": "wipe",
+      "changed": [
+        "advance_duration",
+        "transition"
+      ],
+      "matched": false,
+      "pixels_equal": true,
+      "route": "pymupdf",
+      "text_equal": true
+    }
+  ],
+  "pymupdf": "1.26.6",
+  "pypdf": "6.21.4"
+}
