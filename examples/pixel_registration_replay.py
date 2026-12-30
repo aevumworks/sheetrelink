@@ -7,7 +7,7 @@ import tempfile
 
 import numpy as np
 import pypdfium2 as pdfium
-from scipy.signal import fftconvolve
+from scipy.fft import rfft2, irfft2, next_fast_len
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sheetrelink.demo import write_set
@@ -24,6 +24,26 @@ def overlap_slices(h, w, dy, dx):
         slice(max(0, -dy), min(h, h - dy)), slice(max(0, -dx), min(w, w - dx)))
 
 
+def _candidate_scores(before,after,radius):
+    h,w=before.shape
+    # Only lags in [-radius,radius] are needed. Padding each dimension
+    # to at least length+radius prevents any circular alias in that
+    # window: every wrap would require a lag >= the original length.
+    shape=(next_fast_len(h+radius),next_fast_len(w+radius,real=True))
+    left=rfft2(before.astype(np.float64),s=shape)
+    right=rfft2(after.astype(np.float64),s=shape)
+    np.conjugate(right,out=right)
+    left*=right
+    del right
+    correlation=irfft2(left,s=shape)
+    offsets=np.arange(-radius,radius+1)
+    candidate_scores=correlation[np.ix_(offsets%shape[0],offsets%shape[1])]
+    scores=np.rint(candidate_scores).astype(np.int64)
+    if np.max(np.abs(candidate_scores-scores))>0.01:
+        raise ValueError("FFT did not reproduce near-integer overlap scores")
+    return scores
+
+
 def register(before, after, radius=12):
     """Return observed integer-grid candidate, excluding non-overlapping borders."""
     if (before.ndim != 2 or before.shape != after.shape or before.size > 2_000_000
@@ -33,11 +53,7 @@ def register(before, after, radius=12):
         raise ValueError("need two nonblank, equal-size bounded Boolean ink masks")
     h, w = before.shape
     # Correlation counts shared ink, not similarity probability.
-    correlation = fftconvolve(before.astype(float), after[::-1, ::-1].astype(float), mode="full")
-    candidate_scores = correlation[h-1-radius:h+radius, w-1-radius:w+radius]
-    scores = np.rint(candidate_scores).astype(np.int64)
-    if np.max(np.abs(candidate_scores - scores)) > 0.01:
-        raise ValueError("FFT did not reproduce near-integer overlap scores")
+    scores = _candidate_scores(before,after,radius)
     high = int(scores.max())
     best = np.argwhere(scores == high)
     result = {"raw_different_pixels": int(np.count_nonzero(before != after)),

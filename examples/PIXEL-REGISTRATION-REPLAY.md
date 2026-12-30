@@ -9,6 +9,33 @@ rounds near-integer results and directly validates the winning overlap
 count. An exact tie or a winning shift at the search boundary yields no
 alignment candidate. A unique maximum is not proof of correct registration.
 
+The bounded search does not require the entire linear correlation
+surface. Padding each axis to at least its original length plus the
+search radius makes the requested signed lag window alias-free: any
+wrapped contributor would need a lag outside the original overlap.
+The real FFT evaluates just this padded extent; extraction retains the
+historic sign and row order. Independent direct counts check every lag
+on several small rectangular masks, including opposing edge pixels.
+On a synthetic 1200 × 1600 mask with a 32-pixel radius, one local run
+measured approximately 277 MB versus 66 MB of traced allocations for
+the full and bounded FFT respectively; the complete returned alignment
+report was identical. This is a computational memory measurement, not
+a claim of more accurate registration or whole-process memory usage.
+Run against either checkout (NumPy 2.3.5 / SciPy 1.17.0 in this trial):
+
+```python
+import sys, tracemalloc, numpy as np
+sys.path.insert(0, "examples")
+from pixel_registration_replay import register
+a = np.random.default_rng(3).random((1200, 1600)) < .12
+b = np.zeros_like(a)
+b[7:, :-9] = a[:-7, 9:]
+tracemalloc.start()
+print(register(a, b, radius=32))
+print(tracemalloc.get_traced_memory()[1])
+tracemalloc.stop()
+```
+
 ```sh
 OPENBLAS_NUM_THREADS=1 python examples/pixel_registration_replay.py
 ```

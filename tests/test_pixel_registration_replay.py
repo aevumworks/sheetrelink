@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
-from pixel_registration_replay import register, replay
+from pixel_registration_replay import register, replay, _candidate_scores, overlap_slices
 
 
 class PixelRegistrationReplayTests(unittest.TestCase):
@@ -35,3 +35,19 @@ class PixelRegistrationReplayTests(unittest.TestCase):
         self.assertIsNone(register(a, b, radius=4)["alignment"])
         with self.assertRaises(ValueError):
             register(a, np.zeros_like(a))
+
+    def test_every_lag_against_exact_direct_overlap(self):
+        rng=np.random.default_rng(913)
+        for h,w in [(4,5),(9,13),(23,18),(33,37),(67,71)]:
+            for radius in (1,min(7,h-1,w-1),min(32,h-1,w-1)):
+                before=rng.random((h,w))<.28
+                after=rng.random((h,w))<.41
+                # Far edges must not leak into requested small lags.
+                before[0,0]=after[-1,-1]=True
+                actual=_candidate_scores(before,after,radius)
+                expected=np.empty_like(actual)
+                for i,dy in enumerate(range(-radius,radius+1)):
+                    for j,dx in enumerate(range(-radius,radius+1)):
+                        a,b=overlap_slices(h,w,dy,dx)
+                        expected[i,j]=np.count_nonzero(before[a]&after[b])
+                np.testing.assert_array_equal(actual,expected)
