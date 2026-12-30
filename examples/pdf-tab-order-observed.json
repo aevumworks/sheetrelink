@@ -1,0 +1,400 @@
+{
+  "cases": [
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/R"
+      },
+      "direction": "/L2R",
+      "matched": true,
+      "mode": "clone",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": "/R"
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "append",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs",
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": null
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "insert",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/R"
+      },
+      "direction": "/L2R",
+      "matched": true,
+      "mode": "restore_declarations",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/C"
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "wrong_tabs",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/R"
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "wrong_direction",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/R"
+      },
+      "direction": "/R2L",
+      "matched": true,
+      "mode": "clone",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": "/R"
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "append",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs",
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": null
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "insert",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/R"
+      },
+      "direction": "/R2L",
+      "matched": true,
+      "mode": "restore_declarations",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/C"
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "wrong_tabs",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/R"
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "wrong_direction",
+      "pixels_equal": true,
+      "tabs": "/R",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/C"
+      },
+      "direction": "/L2R",
+      "matched": true,
+      "mode": "clone",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": "/C"
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "append",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs",
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": null
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "insert",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/C"
+      },
+      "direction": "/L2R",
+      "matched": true,
+      "mode": "restore_declarations",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/R"
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "wrong_tabs",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/C"
+      },
+      "direction": "/L2R",
+      "matched": false,
+      "mode": "wrong_direction",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/C"
+      },
+      "direction": "/R2L",
+      "matched": true,
+      "mode": "clone",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": "/C"
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "append",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs",
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": null,
+        "tabs": null
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "insert",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/C"
+      },
+      "direction": "/R2L",
+      "matched": true,
+      "mode": "restore_declarations",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "tabs"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/R2L",
+        "tabs": "/R"
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "wrong_tabs",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    },
+    {
+      "changed": [
+        "direction"
+      ],
+      "declared": {
+        "annotation_count": 4,
+        "direction": "/L2R",
+        "tabs": "/C"
+      },
+      "direction": "/R2L",
+      "matched": false,
+      "mode": "wrong_direction",
+      "pixels_equal": true,
+      "tabs": "/C",
+      "text_equal": true,
+      "widgets_equal": true
+    }
+  ]
+}

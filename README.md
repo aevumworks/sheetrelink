@@ -720,6 +720,8 @@ visible-pixel equivalence, or general PDF validity.
 [pypdf 6.21.4 observations](examples/pdf-cell-text-6214.json) ·
 [pypdf 7.4.2 observations](examples/pdf-cell-text-742.json).
 
+[PDF tab order and viewer direction](examples/PDF-TAB-ORDER-REVIEW.md): 24 actual page transfers with equal pixels, text and widget counts; only 8 retain the selected declarations.
+
 [Page-level font resource review](examples/PDF-PAGE-FONT-SCOPE.md):
 two real PyMuPDF versions silently save a stamp that references a font
 registered only in a nested form. Independent MuPDF/PDFium text reads

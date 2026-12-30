@@ -1,0 +1,27 @@
+name: Native PDF page tab order transfer
+on:
+  push:
+    paths: ['.github/workflows/pdf-tab-order-native.yml','examples/pdf_tab_order*.py','examples/pdf-tab-order-observed.json','examples/PDF-TAB-ORDER-REVIEW.md','tests/test_pdf_tab_order_review.py']
+  pull_request:
+    paths: ['.github/workflows/pdf-tab-order-native.yml','examples/pdf_tab_order*.py','examples/pdf-tab-order-observed.json','examples/PDF-TAB-ORDER-REVIEW.md','tests/test_pdf_tab_order_review.py']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      matrix:
+        pypdf: ['6.21.4','7.4.2']
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pypdf==${{ matrix.pypdf }} pymupdf==1.26.6 reportlab==4.4.10
+      - run: python -B -m unittest discover -s tests -p test_pdf_tab_order_review.py
+      - run: |
+          python -B -m examples.pdf_tab_order_replay > actual.json
+          python -c "import json; assert json.load(open('actual.json'))==json.load(open('examples/pdf-tab-order-observed.json'))"
