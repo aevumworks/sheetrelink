@@ -67,11 +67,17 @@ def verify_file(data, plan_bytes, pin):
         return out
     def invalid(_):raise ValueError("nonfinite JSON")
     plan=json.loads(plan_bytes.decode("utf8"),object_pairs_hook=unique,parse_constant=invalid)
-    if type(plan) is not dict or set(plan)!={"name","expected","rect","cells"} or type(plan["rect"]) is not list:
+    if type(plan) is not dict or type(plan.get("rect")) is not list:
         raise ValueError("approved field policy")
-    report=review(data,**plan)
-    # Do not expose user digits in CLI output; retain mismatch and counts.
-    del report["extracted_digits"]
+    if set(plan)=={"name","expected","rect","cells"}:
+        report=review(data,**plan)
+        # Do not expose user digits in CLI output.
+        del report["extracted_digits"]
+    elif set(plan)=={"profile","name","expected","rect","cells","page"} and plan["profile"]=="isolated-ascii-geometry-v1":
+        from .pdf_comb_geometry import review as geometry
+        report=geometry(data,**{k:v for k,v in plan.items() if k!="profile"})
+    else:
+        raise ValueError("approved field policy")
     return report|{"approved_sha256":pin,"pdf_sha256":hashlib.sha256(data).hexdigest()}
 
 def main():
@@ -84,7 +90,7 @@ def main():
         with a.pdf.open("rb") as f:data=f.read(32*1024*1024+1)
         with a.approved.open("rb") as f:plan=f.read(8193)
         r=verify_file(data,plan,a.require_approved_sha256)
-    except (ValueError,TypeError,OSError,RuntimeError,ImportError,OverflowError,RecursionError):
+    except (ValueError,TypeError,OSError,RuntimeError,ImportError,OverflowError,RecursionError,KeyError,IndexError):
         p.exit(2,"PDF comb appearance evidence unavailable\n")
     print(json.dumps(r,sort_keys=True));return int(not r["matched"])
 

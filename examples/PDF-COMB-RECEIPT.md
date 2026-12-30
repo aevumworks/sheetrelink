@@ -56,3 +56,37 @@ annotation-on/off raster check detects zero newly dark cells and
 rejects this control in both tested pypdf versions. This does not
 establish exact glyph identity or complete rendering fidelity for
 arbitrary overlapping page content, fonts, or hidden text.
+
+## Optional alphanumeric geometry-only profile
+
+Use this independent policy when a field contains mixed printable ASCII,
+or when the selected field is on a particular unrotated page of a
+multi-page PDF. The original numeric profile above is unchanged and
+continues to require raster corroboration.
+
+```json
+{"profile":"isolated-ascii-geometry-v1","name":"code","expected":"WM0a7","rect":[40,102,190,120],"cells":5,"page":1}
+```
+
+The page is zero-based, and the rectangle must be approved independently
+in unrotated PyMuPDF coordinates. The same pinned-policy CLI accepts this
+profile. It requires a unique direct standalone, fully occupied text comb
+widget with a normal appearance stream. An in-memory clone isolates that
+widget from siblings and page text. The report compares stored value,
+glyph identity, glyph-box containment and center error (12% of a cell).
+**This is geometry evidence only, not proof of visibility** in the original
+page. The report always sets `visibility_verified: false`; it does not
+replace numeric raster acceptance. No PDF is written or uploaded.
+
+```sh
+python -B examples/pdf-comb-geometry-replay.py
+```
+
+Actual synthetic replay with pypdf 6.21.4, 7.1.0 and 7.4.2,
+PyMuPDF 1.26.6 and ReportLab 4.4.10: 216 saved PDFs; all had the
+expected stored value and full isolated glyph identity. Each version
+accepted 36 fixed-size controls and rejected 36 auto-size cases
+(108/108 and 108/108 total). The fixture covers 3/5/8 cells,
+72/150/240pt widths, 18/30pt heights and digits or mixed ASCII.
+These results do not generalize to arbitrary glyph shaping, rotation,
+partial fields, or a different renderer.
