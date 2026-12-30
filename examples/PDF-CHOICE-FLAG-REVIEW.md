@@ -16,7 +16,7 @@ A saved-file receipt therefore cannot predict all in-memory failures.
 ## Review saved evidence
 
 Create an independently approved JSON field-name map (e.g.
-`{"Option":0}`), pin its SHA-256 and run with PyMuPDF installed:
+`{"Option":0}`), pin its SHA-256 and run with PyMuPDF and pypdf installed:
 
 ```sh
 python -m examples.pdf_choice_flag_review received.pdf approved.json --require-contract-sha256 APPROVED_HEX
@@ -26,7 +26,13 @@ This **read-only** command checks direct, standalone choice widgets
 with the exact approved names and explicit integer flags. An omitted
 flag is reported as `absent_default` (a legal PDF default, but not an
 explicit declaration required by this particular receipt). Real flags,
-different values and missing selected fields are distinct results.
+out-of-range integers, different values and missing fields are distinct results.
+The selected widget must have matching page/object identity in both parsers.
+The strict integer comparison reads the original pypdf NumberObject rather
+than the coerced numeric result from MuPDF. In a synthetic boundary control
+MuPDF reported 2^32 as zero and 2^31 as a negative integer. The receipt
+checks the declared unsigned 32-bit profile; it does not certify legal
+flag combinations or viewer behavior.
 Inherited or ambiguous fields are refused rather than guessed. Exit 0
 means matched, 1 means differing declarations, 2 means unavailable.
 It does not certify form behavior, filling, rendering, flag semantics,

@@ -50,3 +50,25 @@ class ChoiceFlagReviewTests(unittest.TestCase):
         self.assertEqual(len(rows),12)
         self.assertTrue(all(r["memory"]==r["reopened"]=="matched" and r["saved_flag_matched"]
                             for r in rows if r["mode"]=="prepared"))
+
+    def test_stored_unsigned_boundaries_are_exact(self):
+        from examples.pdf_choice_flag_replay import make
+        from io import BytesIO
+        from pypdf import PdfReader
+        from pypdf.generic import NumberObject
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);p=root/"form.pdf";c=root/"plan.json"
+            cases=[(0,0,"matched"),(1,0,"different"),(2**31-1,2**31-1,"matched"),
+                   (2**31,2**31,"matched"),(2**32-1,2**32-1,"matched"),
+                   (2**32,0,"invalid_integer"),(2**32+1,1,"invalid_integer"),
+                   (2**33,0,"invalid_integer"),(-1,0,"invalid_integer"),(-2**32,0,"invalid_integer")]
+            for value,approved,status in cases:
+                _,raw=make(value,"typed");p.write_bytes(raw)
+                field=PdfReader(BytesIO(raw)).pages[0]["/Annots"][0].get_object()
+                self.assertIs(type(field.raw_get("/Ff")),NumberObject)
+                self.assertEqual(int(field.raw_get("/Ff")),value)
+                plan=json.dumps({"Option":approved}).encode();c.write_bytes(plan)
+                result=review(p,c,hashlib.sha256(plan).hexdigest())
+                self.assertEqual(result["fields"][0]["status"],status)
+                self.assertEqual(result["matched"],status=="matched")
+                self.assertEqual(p.read_bytes(),raw);self.assertEqual(c.read_bytes(),plan)
