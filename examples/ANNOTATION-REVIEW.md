@@ -111,3 +111,34 @@ CLI regression now also rotates an annotated source page; the
 same expected candidate/abstention inventory is retained, with
 both input PDFs unchanged. Unsupported crop, nondefault units,
 non-quarter-turn rotations and arbitrary quads still abstain.
+
+## Text field default on reset
+
+A filled-in form can preserve its current text and rendered pixels but lose
+its original reset default. Use the existing text widget review with
+both PyMuPDF and pypdf installed:
+
+```sh
+python -m examples.text_widget_review approved.pdf received.pdf --field quantity --compare-defaults
+```
+
+This compares the current parser-reported value and exact directly stored
+text `/DV` in the selected standalone text field. It requires explicit
+text defaults in the reference, not inherited fields or indirect objects.
+An absent default, explicit empty default and different nonempty default
+are separate declaration states. It reports only field names and status;
+never default values. No reset or file update is performed by the receiver.
+It can be combined with the existing `--compare-flags` and
+`--compare-stored-flags` options.
+
+Actual pypdf 6.21.4 and PyMuPDF 1.26.6 tests created four fictional
+PDF candidates, all with identical current value and rendered pixels.
+Only the unchanged explicit default matched. A separate in-memory reset
+of the synthetic controls yielded 10, 99, empty, empty respectively.
+The test also verifies ordinary PyMuPDF page insertion/current-value edit
+and pypdf append preserve the declaration on this fixture; those operations
+are not described as defective. Reset is never applied to real files.
+
+```sh
+python -B -m unittest discover -s tests -p test_text_widget_defaults.py -v
+```
