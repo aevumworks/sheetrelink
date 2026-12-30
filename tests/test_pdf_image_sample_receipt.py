@@ -12,12 +12,51 @@ try:
 except ImportError:
     native=False
 
+class PackedExpansionTests(unittest.TestCase):
+    def test_lookup_expansion_preserves_padding_and_chunk_boundaries(self):
+        import random
+        from examples.pdf_image_sample_receipt import unpack
+        rng=random.Random(48)
+        for bits in (1,2,4,8):
+            for width in (1,3,7,8,9,255,4095,4096,4097,16385):
+                for channels in (1,3):
+                    height=3
+                    length=width*channels;stride=(length*bits+7)//8
+                    raw=rng.randbytes(stride*height);mask=(1<<bits)-1
+                    expected=bytes(((raw[y*stride+i*bits//8]>>(8-bits-i*bits%8))&mask)*255//mask
+                                   for y in range(height) for i in range(length))
+                    self.assertEqual(unpack(raw,width,height,bits,channels),expected)
+                    with self.assertRaises(ValueError):
+                        unpack(raw[:-1],width,height,bits,channels)
+
+
 @unittest.skipUnless(native,"requires specified dual native decoders")
 class Samples(unittest.TestCase):
     def test_native_matrix(self):
         from examples.pdf_sample_predictor_replay import trial
         expected=json.loads((Path(__file__).resolve().parents[1]/"examples/pdf-sample-predictor-observed.json").read_text())
         self.assertEqual(trial(),expected)
+    def test_native_large_padded_gray(self):
+        import random
+        from PIL import Image
+        from examples.pdf_sample_predictor_replay import pdf
+        from examples.pdf_image_sample_receipt import review
+        w,h=1023,512
+        packed=random.Random(1).randbytes(((w+7)//8)*h)
+        image=Image.frombytes("1",(w,h),packed).convert("L")
+        with TemporaryDirectory() as tmp:
+            p=Path(tmp)/"approved.png";q=Path(tmp)/"received.pdf"
+            image.save(p);q.write_bytes(pdf(w,h,1,1,packed,1))
+            pin=hashlib.sha256(p.read_bytes()).hexdigest()
+            r=review(p,q,4,pin)
+            self.assertTrue(r["matched"])
+            self.assertEqual(r["sample_count"],w*h)
+            # A changed final sample is not hidden by the equality shortcut.
+            image.putpixel((w-1,h-1),255-image.getpixel((w-1,h-1)))
+            image.save(p)
+            r=review(p,q,4,hashlib.sha256(p.read_bytes()).hexdigest())
+            self.assertEqual((r["pypdf_wrong_samples"],r["pymupdf_wrong_samples"]),(1,1))
+
     def test_cli_scope(self):
         from PIL import Image
         from examples.pdf_sample_predictor_replay import fixture,pdf

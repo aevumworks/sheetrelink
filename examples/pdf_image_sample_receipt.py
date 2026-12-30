@@ -16,9 +16,34 @@ def read(path):
     if not raw or len(raw)>MAX_BYTES:raise ValueError("input budget")
     return raw
 
+_EXPANSION = {
+    bits:tuple(bytes(((byte>>shift)&((1<<bits)-1))*255//((1<<bits)-1)
+                     for shift in range(8-bits,-1,-bits)) for byte in range(256))
+    for bits in (1,2,4)
+}
+
 def unpack(raw,width,height,bits,channels):
     length=width*channels;stride=(length*bits+7)//8;mask=(1<<bits)-1
     if len(raw)!=stride*height:raise ValueError("packed length mismatch")
+    if bits==8 and length>=0 and height>=0:
+        return bytes(raw)
+    if bits in _EXPANSION and length>=0 and height>=0:
+        table=_EXPANSION[bits]
+        expanded=bytearray()
+        # With no pad bits, rows exactly concatenate. Otherwise discard
+        # each row's tail independently. Bounded chunks avoid a huge list
+        # of lookup references on a wide image.
+        if length*bits%8==0:
+            for start in range(0,len(raw),4096):
+                expanded.extend(b"".join(table[b] for b in raw[start:start+4096]))
+        else:
+            for y in range(height):
+                remaining=length
+                for start in range(y*stride,(y+1)*stride,4096):
+                    block=b"".join(table[b] for b in raw[start:min(start+4096,(y+1)*stride)])
+                    expanded.extend(block[:remaining])
+                    remaining-=len(block)
+        return bytes(expanded)
     return bytes(((raw[y*stride+i*bits//8]>>(8-bits-i*bits%8))&mask)*255//mask
                  for y in range(height) for i in range(length))
 
@@ -92,7 +117,7 @@ def review(approved,pdf,xref,pin):
     _,_,_,bits,predictor=shape
     pypdf_samples=unpack(obj.get_data(),width,height,bits,channels)
     if len(native)!=len(expected) or len(pypdf_samples)!=len(expected):raise ValueError("sample length mismatch")
-    errors=lambda actual:sum(x!=y for x,y in zip(actual,expected))
+    errors=lambda actual:0 if actual==expected else sum(x!=y for x,y in zip(actual,expected))
     a,b=errors(pypdf_samples),errors(native)
     return {"matched":a==b==0,"approved_png_sha256":digest,"pdf_sha256":hashlib.sha256(original).hexdigest(),
             "xref":xref,"width":width,"height":height,"channels":channels,"bits":bits,"predictor":predictor,
