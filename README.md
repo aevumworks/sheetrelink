@@ -766,6 +766,6 @@ does not establish other document properties. Trusted local PDFs only.
 
 Run `python -m unittest discover -s tests -p test_pdf_print_preference_review.py -v`.
 
-[PDF presentation review](examples/PDF-PRESENTATION-REVIEW.md): 10 native page transfers, static text/pixels identical, four omit explicit presentation declarations.
+[PDF presentation review](examples/PDF-PRESENTATION-REVIEW.md): 10 native page transfers, static text/pixels identical, four omit explicit presentation declarations. [Initial viewer layout review](examples/PDF-VIEW-LAYOUT-REVIEW.md): nine native booklet copies, six lose both explicit catalog declarations despite equal text/pixels.
 
 [PDF choice options review](examples/PDF-CHOICE-OPTIONS-REVIEW.md): closed-combo pixels and selected values do not prove full export/display options.

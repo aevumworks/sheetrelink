@@ -412,3 +412,4 @@ contain aggregate metadata only, not the drawings or signed download URLs.
 - [Explicit TrimBox margin review](TRIM-BOX-REVIEW.md): identical default previews and paper size can hide changed declared trim margins.
 
 - [PDF presentation review](PDF-PRESENTATION-REVIEW.md): native page copies preserve static pixels and text but may omit presentation duration or transition declarations.
+- [PDF initial viewer layout review](PDF-VIEW-LAYOUT-REVIEW.md): distinguishes explicit page-layout and display-mode declarations from page content.

@@ -1,0 +1,113 @@
+{
+  "cases": [
+    {
+      "layout": "/TwoPageLeft",
+      "matched": true,
+      "mode": "/UseOutlines",
+      "pixels_equal": true,
+      "route": "clone",
+      "states": [
+        "same",
+        "same"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/TwoPageLeft",
+      "matched": false,
+      "mode": "/UseOutlines",
+      "pixels_equal": true,
+      "route": "add_page",
+      "states": [
+        "missing",
+        "missing"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/TwoPageLeft",
+      "matched": false,
+      "mode": "/UseOutlines",
+      "pixels_equal": true,
+      "route": "insert_pdf",
+      "states": [
+        "missing",
+        "missing"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/OneColumn",
+      "matched": true,
+      "mode": "/UseThumbs",
+      "pixels_equal": true,
+      "route": "clone",
+      "states": [
+        "same",
+        "same"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/OneColumn",
+      "matched": false,
+      "mode": "/UseThumbs",
+      "pixels_equal": true,
+      "route": "add_page",
+      "states": [
+        "missing",
+        "missing"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/OneColumn",
+      "matched": false,
+      "mode": "/UseThumbs",
+      "pixels_equal": true,
+      "route": "insert_pdf",
+      "states": [
+        "missing",
+        "missing"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/SinglePage",
+      "matched": true,
+      "mode": "/FullScreen",
+      "pixels_equal": true,
+      "route": "clone",
+      "states": [
+        "same",
+        "same"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/SinglePage",
+      "matched": false,
+      "mode": "/FullScreen",
+      "pixels_equal": true,
+      "route": "add_page",
+      "states": [
+        "missing",
+        "missing"
+      ],
+      "text_equal": true
+    },
+    {
+      "layout": "/SinglePage",
+      "matched": false,
+      "mode": "/FullScreen",
+      "pixels_equal": true,
+      "route": "insert_pdf",
+      "states": [
+        "missing",
+        "missing"
+      ],
+      "text_equal": true
+    }
+  ],
+  "viewer_behavior_checked": false
+}
