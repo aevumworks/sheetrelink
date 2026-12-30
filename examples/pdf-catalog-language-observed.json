@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "language": "en-US",
+      "mode": "clone",
+      "observed": "en-US",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": true
+    },
+    {
+      "language": "en-US",
+      "mode": "append",
+      "observed": null,
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "en-US",
+      "mode": "insert",
+      "observed": null,
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "en-US",
+      "mode": "explicit_restore",
+      "observed": "en-US",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": true
+    },
+    {
+      "language": "en-US",
+      "mode": "changed_language",
+      "observed": "de-DE",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "fr-FR",
+      "mode": "clone",
+      "observed": "fr-FR",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": true
+    },
+    {
+      "language": "fr-FR",
+      "mode": "append",
+      "observed": null,
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "fr-FR",
+      "mode": "insert",
+      "observed": null,
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "fr-FR",
+      "mode": "explicit_restore",
+      "observed": "fr-FR",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": true
+    },
+    {
+      "language": "fr-FR",
+      "mode": "changed_language",
+      "observed": "de-DE",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "zh-CN",
+      "mode": "clone",
+      "observed": "zh-CN",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": true
+    },
+    {
+      "language": "zh-CN",
+      "mode": "append",
+      "observed": null,
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "zh-CN",
+      "mode": "insert",
+      "observed": null,
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    },
+    {
+      "language": "zh-CN",
+      "mode": "explicit_restore",
+      "observed": "zh-CN",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": true
+    },
+    {
+      "language": "zh-CN",
+      "mode": "changed_language",
+      "observed": "de-DE",
+      "pixels_equal": true,
+      "text_equal": true,
+      "declared_match": false
+    }
+  ]
+}

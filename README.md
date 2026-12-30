@@ -732,6 +732,10 @@ the same replacement-text declaration. Five native controls across two
 PyMuPDF versions and pypdf, with independently pinned approved PDF
 comparison and hash-only output (not PDF/UA certification).
 
+### Explicit PDF default-language delivery receipt
+
+[PDF catalog language review](examples/PDF-CATALOG-LANGUAGE-REVIEW.md) checks the selected default language declaration independently of page pixel/text equivalence. It is not accessibility certification.
+
 ### Explicit PDF print-preference delivery receipt
 
 Two PDFs may have identical page text and raster output yet differ in catalog
