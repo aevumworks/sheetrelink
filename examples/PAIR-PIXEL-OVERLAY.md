@@ -135,3 +135,26 @@ new-only), byte-identical to the independently generated fixture
 overlay. Its input/output hashes passed; a changed metadata file and
 swapped source roles were rejected. This restores a local visualization
 for a declared page pair, **not** the occluded geometry information.
+
+### Overlay composition performance
+
+The binary ink classes use a two-bit index into the unchanged five-color
+legend, including separate non-compared borders; this avoids four
+full Boolean masks with scattered RGB writes. All output pixels and
+counts remain exactly the same. A direct per-pixel oracle covers 100
+small controls, various ink densities and positive/negative translations.
+
+Local NumPy/CPython 3.12 control with two preallocated 950×1200 masks and
+manual shift (-7,12), relative to 5b7870f, medians of five compositions
+(excluding PDF rendering/registration/PNG encoding):
+
+| Ink density | Before | After | Extra traced peak before | After |
+|---:|---:|---:|---:|---:|
+| 1% | 122.83 ms | 57.07 ms | 25,473,475 B | 7,970,788 B |
+| 30% | 86.27 ms | 36.17 ms | 16,673,939 B | 7,970,788 B |
+| 50% | 79.36 ms | 40.63 ms | 12,396,467 B | 7,970,788 B |
+| 100% | 60.63 ms | 35.22 ms | 25,830,531 B | 7,970,788 B |
+
+The complete RGB bytes and all five class counts agreed for every
+control. This is composition performance, not a speed claim for the
+whole drawing review or for the registration algorithm.

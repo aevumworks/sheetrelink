@@ -53,3 +53,26 @@ class PairPixelOverlayTests(unittest.TestCase):
                 f.write("\n")
             self.assertEqual(run("stale").returncode,2)
             self.assertFalse((d/"stale").exists())
+
+    def test_palette_compose_exact_pixel_oracle(self):
+        from pair_pixel_overlay import compose
+        rng=np.random.default_rng(17)
+        for h,w in ((2,3),(7,11),(15,20),(64,96)):
+            for density in (0,.01,.3,.5,1):
+                before=rng.random((h,w))<density
+                after=rng.random((h,w))<density
+                for dy,dx in ((0,0),(1,-1),(-1,1),(h-1 if h<12 else 12,0),
+                              (0,-(w-1) if w<12 else -12)):
+                    output=np.empty((h,w,3),dtype=np.uint8)
+                    counts={k:0 for k in COLORS}
+                    for y in range(h):
+                        for x in range(w):
+                            yy,xx=y-dy,x-dx
+                            if not (0<=yy<h and 0<=xx<w):key="not_compared"
+                            else:
+                                a,b=before[y,x],after[yy,xx]
+                                key="shared_ink" if a and b else "old_only" if a else "new_only" if b else "neither"
+                            output[y,x]=COLORS[key];counts[key]+=1
+                    actual,actual_counts=compose(before,after,dy,dx)
+                    self.assertEqual(actual.tobytes(),output.tobytes())
+                    self.assertEqual(actual_counts,counts)

@@ -47,13 +47,27 @@ def compose(before, after, dy, dx):
         raise ValueError("manual pixel shift outside supported range")
     left, right = overlap_slices(h, w, dy, dx)
     a, b = before[left], after[right]
-    masks = {"shared_ink": a & b, "old_only": a & ~b,
-             "new_only": b & ~a, "neither": ~a & ~b}
     output = np.empty((h, w, 3), dtype=np.uint8)
     output[:] = COLORS["not_compared"]
-    counts = {key: int(np.count_nonzero(mask)) for key, mask in masks.items()}
-    for key, mask in masks.items():
-        output[left][mask] = COLORS[key]
+    if a.dtype == b.dtype == np.dtype(bool):
+        # Four disjoint pixel classes are encoded in two bits.
+        # One palette gather avoids four masks and four scattered writes.
+        codes = a.astype(np.uint8)
+        codes <<= 1
+        codes |= b
+        names = ("neither", "new_only", "old_only", "shared_ink")
+        palette = np.asarray([COLORS[key] for key in names], dtype=np.uint8)
+        output[left] = palette[codes]
+        counts = {key: int(np.count_nonzero(codes == n))
+                  for n, key in ((3, "shared_ink"), (2, "old_only"),
+                                 (1, "new_only"), (0, "neither"))}
+    else:
+        # Preserve the original NumPy behavior for non-Boolean callers.
+        masks = {"shared_ink": a & b, "old_only": a & ~b,
+                 "new_only": b & ~a, "neither": ~a & ~b}
+        counts = {key: int(np.count_nonzero(mask)) for key, mask in masks.items()}
+        for key, mask in masks.items():
+            output[left][mask] = COLORS[key]
     counts["not_compared"] = before.size - a.size
     return Image.fromarray(output), counts
 
