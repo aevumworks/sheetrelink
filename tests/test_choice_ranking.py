@@ -40,6 +40,15 @@ class ChoiceRankingTests(unittest.TestCase):
         self.compare(np.array([[np.nan, 1., np.inf], [-np.inf, -np.inf, 0.]]))
 
 
+    def test_large_blocks_preserve_reverse_and_nonfinite_ties(self):
+        rng = np.random.default_rng(92)
+        matrix = rng.integers(0, 17, (1101, 1103)).astype(np.float32)
+        for view in (matrix, matrix.T, matrix[:, ::-1], matrix[:0]):
+            self.compare(view)
+        matrix[-1, :3] = [np.nan, -np.inf, np.inf]
+        self.compare(matrix)
+        self.compare(matrix.T)
+
     def test_actual_pdf_report_bytes(self):
         from sheetrelink import model
         from sheetrelink.__main__ import main

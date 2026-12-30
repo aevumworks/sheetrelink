@@ -145,19 +145,38 @@ def _choices(scores):
     # The matcher produces finite floating-point probabilities. Two stable
     # argmax selections avoid sorting every candidate when only two are used.
     # Keep the previous behavior for other arrays (including nonfinite values).
-    if (scores.shape[1] < 2 or scores.dtype.kind != "f"
-            or not np.isfinite(scores).all()):
+    if scores.shape[1] < 2 or scores.dtype.kind != "f":
         order = np.argsort(-scores, axis=1, kind="stable")[:, :2]
         ranked = np.take_along_axis(scores, order, axis=1)
         gaps = ranked[:, 0] - (ranked[:, 1] if ranked.shape[1] == 2 else 0)
         return order, gaps
-    work = scores.copy(order="C")
-    rows = np.arange(len(work))
-    first = np.argmax(work, axis=1)
-    largest = work[rows, first]
-    work[rows, first] = -np.inf
-    second = np.argmax(work, axis=1)
-    return np.column_stack((first, second)), largest - work[rows, second]
+
+    # Limit the scratch matrix to roughly one million entries. In particular,
+    # matching in the reverse direction must not copy an entire transposed
+    # score matrix. Row selections and their stable tie order are independent.
+    order = np.empty((len(scores), 2), dtype=np.intp)
+    gaps = np.empty(len(scores), dtype=scores.dtype)
+    chunk = max(1, 1_048_576 // scores.shape[1])
+    for start in range(0, len(scores), chunk):
+        stop = min(start + chunk, len(scores))
+        block = scores[start:stop]
+        if not np.isfinite(block).all():
+            ranked_order = np.argsort(-block, axis=1, kind="stable")[:, :2]
+            ranked = np.take_along_axis(block, ranked_order, axis=1)
+            order[start:stop] = ranked_order
+            gaps[start:stop] = ranked[:, 0] - ranked[:, 1]
+            continue
+        work = block.copy(order="C")
+        rows = np.arange(len(work))
+        first = np.argmax(work, axis=1)
+        largest = work[rows, first]
+        work[rows, first] = -np.inf
+        second = np.argmax(work, axis=1)
+        order[start:stop, 0] = first
+        order[start:stop, 1] = second
+        gaps[start:stop] = largest - work[rows, second]
+        del work
+    return order, gaps
 
 
 def match(old, new, min_score=.65, min_gap=.08):
