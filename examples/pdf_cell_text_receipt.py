@@ -2,6 +2,7 @@
 import argparse
 from contextlib import closing
 import hashlib
+from itertools import groupby
 import json
 import math
 from pathlib import Path
@@ -60,8 +61,11 @@ def review(pdf,plan,pin):
     with pymupdf.open(stream=pdf,filetype="pdf") as mu, pdfium.PdfDocument(pdf) as fi:
         if mu.needs_pass or mu.page_count!=len(fi) or not 1<=mu.page_count<=512:
             raise ValueError("document extent or reader disagreement")
-        for ordinal,cell in enumerate(cells):
-            index=cell["page"]-1
+        # Consecutive cells on one declared page share reader text pages.
+        # Keep original order and only one native page/textpage pair open;
+        # a return to an earlier page starts a new group.
+        for page_number,group in groupby(enumerate(cells),key=lambda pair:pair[1]["page"]):
+            index=page_number-1
             if index>=mu.page_count:raise ValueError("missing declared page")
             m=mu[index]
             with closing(fi[index]) as f:
@@ -70,15 +74,18 @@ def review(pdf,plan,pin):
                     or not same_box(tuple(m.mediabox),target) or not same_box(tuple(m.cropbox),target)
                     or not same_box(f.get_mediabox(),target) or not same_box(f.get_cropbox(),target)):
                     raise ValueError("ordinary unrotated full media/crop page required")
-                x0,y0,x1,y1=cell["box"]
-                if x1>w or y1>h:raise ValueError("cell outside page")
-                a=m.get_textbox(pymupdf.Rect(x0,y0,x1,y1)).strip(" \t\r\n")
+                primary=m.get_textpage()
                 with closing(f.get_textpage()) as t:
-                    b=t.get_text_bounded(x0,h-y1,x1,h-y0,errors="strict").strip(" \t\r\n")
-                if a!=b:status="reader_disagreement"
-                elif a!=cell["expected"]:status="different"
-                else:status="matched"
-                results.append({"approved_cell_ordinal":ordinal,"status":status})
+                    for ordinal,cell in group:
+                        x0,y0,x1,y1=cell["box"]
+                        if x1>w or y1>h:raise ValueError("cell outside page")
+                        a=m.get_textbox(pymupdf.Rect(x0,y0,x1,y1),textpage=primary).strip(" \t\r\n")
+                        b=t.get_text_bounded(x0,h-y1,x1,h-y0,errors="strict").strip(" \t\r\n")
+                        if a!=b:status="reader_disagreement"
+                        elif a!=cell["expected"]:status="different"
+                        else:status="matched"
+                        results.append({"approved_cell_ordinal":ordinal,"status":status})
+                del primary
     unavailable=any(r["status"]=="reader_disagreement" for r in results)
     matched=all(r["status"]=="matched" for r in results)
     return {"matched":None if unavailable else matched,"pdf_sha256":sha(pdf),"plan_sha256":pin,"cells":results}

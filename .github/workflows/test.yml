@@ -81,7 +81,7 @@ jobs:
       - name: Require actual dual-reader CJK numeric cell extraction
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
-          python -c "import unittest; s=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_cell_text_receipt.py'); r=unittest.TextTestRunner(verbosity=2).run(s); assert r.wasSuccessful() and r.testsRun==2 and not r.skipped"
+          python -c "import unittest; s=unittest.defaultTestLoader.discover('tests', pattern='test_pdf_cell_text_receipt.py'); r=unittest.TextTestRunner(verbosity=2).run(s); assert r.wasSuccessful() and r.testsRun==3 and not r.skipped"
           python -B -m examples.pdf_cell_text_replay > observed-cell-6214.json
           python -c "import json;assert json.load(open('observed-cell-6214.json'))==json.load(open('examples/pdf-cell-text-6214.json'))"
           PYTHONPATH=.merge-reader python -B -m examples.pdf_cell_text_replay > observed-cell-742.json
