@@ -1,5 +1,7 @@
 """A per-document binary classifier over rotation-aware page similarities."""
 
+from itertools import islice
+
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.optimize import minimize
@@ -45,24 +47,36 @@ def center_ink(page):
     return _shift(page, *offsets)
 
 
-def _training_features(sample, anchor_indices, examples):
-    """Reuse each anchor descriptor and bound temporary descriptor batches."""
+def _training_feature_stream(sample, pairs, count):
+    """Retain at most one ordered batch of synthetic maps at a time."""
     reference = describe(sample)
-    indices = np.asarray(anchor_indices)
-    features = np.empty((len(examples), len(CHANNELS)), dtype=float)
-    for start in range(0, len(examples), 64):
-        stop = min(start + 64, len(examples))
-        candidate = describe(np.stack(examples[start:stop]))
+    features = np.empty((count, len(CHANNELS)), dtype=float)
+    pairs = iter(pairs)
+    for start in range(0, count, 64):
+        batch = list(islice(pairs, min(64, count - start)))
+        if len(batch) != min(64, count - start):
+            raise ValueError("incomplete training pair stream")
+        indices = np.asarray([i for i, _ in batch])
+        candidate = describe(np.stack([page for _, page in batch]))
+        stop = start + len(batch)
         for col, (u, v) in enumerate(zip(reference, candidate)):
-            features[start:stop, col] = (u[indices[start:stop]] * v).sum(1)
+            features[start:stop, col] = (u[indices] * v).sum(1)
+        # Release maps before consuming the next batch.
+        del batch, candidate
+    sentinel = object()
+    if next(pairs, sentinel) is not sentinel:
+        raise ValueError("excess training pair stream")
     return features
 
 
-def fit(pages):
-    """Build balanced positive and negative pairs using only the old pages."""
+def _training_features(sample, anchor_indices, examples):
+    """Compatibility helper for an explicit finite collection of training maps."""
+    return _training_feature_stream(sample, zip(anchor_indices, examples, strict=True), len(examples))
+
+
+def _training_pairs(sample):
+    """Yield the original deterministic positive/negative sequence."""
     rng = np.random.default_rng(713)
-    sample = pages[np.linspace(0, len(pages) - 1, min(len(pages), 64), dtype=int)]
-    anchor_indices, examples, labels = [], [], []
     for i, page in enumerate(sample):
         for trial in range(8):
             dx, dy = (0, 0) if trial < 4 else rng.integers(-1, 2, 2)
@@ -71,20 +85,21 @@ def fit(pages):
             edited[y:y + 24, x:x + 24] *= .1
             if rng.random() < .5:
                 edited = gaussian_filter(edited, .7)
-            # Alternate real alternatives with disrupted layouts. This also
-            # supplies negatives for single-sheet inputs and repeated sheets.
             j = (i + rng.integers(1, max(2, len(sample)))) % len(sample)
             other = sample[j]
             if np.array_equal(other, page) or rng.random() < .35:
                 cells = edited.reshape(3, 32, 3, 32).transpose(0, 2, 1, 3)
                 cells = cells.reshape(9, 32, 32)[rng.permutation(9)]
                 other = cells.reshape(3, 3, 32, 32).transpose(0, 2, 1, 3).reshape(page.shape)
-            anchor_indices.extend((i, i))
-            examples.extend((edited, other))
-            labels.extend((1, 0))
+            yield i, edited
+            yield i, other
 
-    features = _training_features(sample, anchor_indices, examples)
-    target = np.array(labels)
+
+def fit(pages):
+    """Build balanced positive and negative pairs using only the old pages."""
+    sample = pages[np.linspace(0, len(pages) - 1, min(len(pages), 64), dtype=int)]
+    features = _training_feature_stream(sample, _training_pairs(sample), len(sample) * 16)
+    target = np.tile([1, 0], len(sample) * 8)
     center = features.mean(axis=0)
     scale = np.maximum(features.std(axis=0), .05)
     features = (features - center) / scale

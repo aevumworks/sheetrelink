@@ -138,3 +138,31 @@ tests passed, with the optional PDF review dependency present.
 This is a Linux minimum-version compatibility check, not evidence of
 Windows/macOS execution. The source workflow requests additional CI
 coverage; that is separate from this observed result.
+
+### Bounded synthetic training-map retention
+
+The matcher uses up to 64 input maps and 1,024 synthetic training pairs.
+It now generates the same deterministic positive/negative sequence in
+64-pair batches rather than retaining all augmented maps until training.
+The feature matrix, labels, optimization and matching thresholds are
+unchanged. A test independently materializes the reference features,
+compares fitted parameters for 1, 7 and 64 pages, and checks the full
+generated JSON, CSV and PDF review files against the streaming path.
+
+Run the optional CPU-only allocation replay from the extracted checkout:
+
+```sh
+python -B -m examples.training_memory_replay
+```
+
+On Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0, one direct
+previous-source versus current-source comparison at 64 sample pages
+measured `tracemalloc` peaks of 59,016,826 and 30,472,930 bytes
+during fitting (about 48% lower), with bit-identical parameters.
+The reproducible replay's retain-all control measured 54,208,866 bytes
+versus 30,472,930 bytes for the streaming path, with identical outputs
+at all three sizes. Single-page jobs show little difference. These
+measurements track allocations during fitting, not whole-process RSS,
+PDF rendering memory or cross-platform performance guarantees. Timing
+and allocator values vary; equality of the fitted parameters is the
+required invariant.
