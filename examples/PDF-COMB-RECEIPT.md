@@ -90,3 +90,27 @@ accepted 36 fixed-size controls and rejected 36 auto-size cases
 72/150/240pt widths, 18/30pt heights and digits or mixed ASCII.
 These results do not generalize to arbitrary glyph shaping, rotation,
 partial fields, or a different renderer.
+
+### Avoid rescanning identical raster rows
+
+The numeric acceptance uses the same foreground threshold and exact
+column-to-cell mapping, but skips raster rows that are byte-identical
+with and without annotations. Once a cell has qualifying dark ink it
+cannot become unpopulated; the routine can stop once all cells are true.
+No threshold approximation or raster sampling is introduced.
+
+A generated 1,200 × 250 pt numeric widget with eight digits and a fixed
+12 pt font on a 1,500 × 600 pt page was checked using PyMuPDF 1.26.6,
+pypdf 6.21.4 and ReportLab 4.4.10. Three alternating runs against
+`af4a9e7` gave median complete receipt time 2.612 s before and
+0.190 s after (about 13.7x in this large, predominantly blank fixture).
+The full report matched: all eight cells contained qualifying ink
+and correct extracted glyphs. The independent pixel oracle covers
+equal, sparse and dense changes, threshold boundaries, offset/edge
+cases and RGB/RGBA layouts. Smaller or densely marked fields need
+not exhibit this speedup. The 18 existing native captured cases
+remain byte-equivalent.
+
+```sh
+python -B -m unittest discover -s tests -p 'test_pdf_comb*.py'
+```

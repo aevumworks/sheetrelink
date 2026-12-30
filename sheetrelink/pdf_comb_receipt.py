@@ -1,6 +1,32 @@
 """Independent single-page numeric comb field extraction and cell-position receipt."""
 import math
 
+
+def _ink_cells(pixels, bare, width, height, channels, raster_x, x0, step, cells):
+    # A byte-identical row cannot contain newly darkened foreground.
+    # Cache the exact original column-to-cell mapping and stop only when
+    # every Boolean cell result has already become true.
+    if not width or not height:
+        return [False]*cells
+    stride=width*channels
+    columns=[int(((raster_x+col+.5)/2-x0)/step) for col in range(width)]
+    populated=[False]*cells
+    remaining=cells
+    for start in range(0,height*stride,stride):
+        stop=start+stride
+        if pixels[start:stop]==bare[start:stop]:
+            continue
+        for col,i in enumerate(columns):
+            if not 0<=i<cells or populated[i]:
+                continue
+            offset=start+col*channels
+            if max(pixels[offset:offset+3])<100 and max(bare[offset:offset+3])>=100:
+                populated[i]=True
+                remaining-=1
+                if not remaining:
+                    return populated
+    return populated
+
 def review(data, name, expected, rect, cells):
     import fitz
     if type(data) is not bytes or not 1<=len(data)<=32*1024*1024 or type(name) is not str or not 1<=len(name)<=256:
@@ -42,14 +68,8 @@ def review(data, name, expected, rect, cells):
         background=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=fitz.Rect(x0+2,y0+2,x1-2,y1-2),alpha=False,annots=False)
         if (background.x,background.y,background.width,background.height,background.n)!=(raster.x,raster.y,raster.width,raster.height,raster.n):
             raise ValueError("raster geometry differs")
-        pixels=raster.samples; bare=background.samples; populated=[False]*cells
-        for row in range(raster.height):
-            for col in range(raster.width):
-                offset=(row*raster.width+col)*raster.n
-                if max(pixels[offset:offset+3])<100 and max(bare[offset:offset+3])>=100:
-                    pos=(raster.x+col+.5)/2
-                    i=int((pos-x0)/step)
-                    if 0<=i<cells:populated[i]=True
+        populated=_ink_cells(raster.samples,background.samples,raster.width,raster.height,
+                             raster.n,raster.x,x0,step,cells)
         return {"matched":declaration and all(correct) and all(populated),"stored_value_matches":declaration,
                 "correct_cells":sum(correct),"cells":cells,"extracted_digits":"".join(c for slot in slots for c,_ in slot),
                 "ink_cells":sum(populated)}
