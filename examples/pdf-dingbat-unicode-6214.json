@@ -1,0 +1,88 @@
+{
+  "counts": {
+    "width-0/unicode-0": {
+      "cases": 72,
+      "dual_wrong": 72,
+      "geometry_wrong": 0,
+      "mupdf_wrong": 72,
+      "pixels_changed": 0,
+      "pypdf_wrong": 38
+    },
+    "width-0/unicode-1": {
+      "cases": 72,
+      "dual_wrong": 56,
+      "geometry_wrong": 0,
+      "mupdf_wrong": 48,
+      "pixels_changed": 0,
+      "pypdf_wrong": 11
+    },
+    "width-1/unicode-0": {
+      "cases": 72,
+      "dual_wrong": 72,
+      "geometry_wrong": 0,
+      "mupdf_wrong": 72,
+      "pixels_changed": 0,
+      "pypdf_wrong": 0
+    },
+    "width-1/unicode-1": {
+      "cases": 72,
+      "dual_wrong": 48,
+      "geometry_wrong": 0,
+      "mupdf_wrong": 48,
+      "pixels_changed": 0,
+      "pypdf_wrong": 0
+    },
+    "width-1/unicode-1/literal-space": {
+      "cases": 72,
+      "dual_wrong": 36,
+      "geometry_wrong": 0,
+      "mupdf_wrong": 12,
+      "pixels_changed": 0,
+      "pypdf_wrong": 36
+    }
+  },
+  "mupdf": "1.26.6",
+  "pypdf": "6.21.4",
+  "selected": [
+    {
+      "case": "width-0/unicode-0",
+      "mupdf": "! Violet\n",
+      "pypdf": "✦Violet",
+      "same_geometry": true,
+      "same_pixels": true,
+      "wanted": "✦ Violet"
+    },
+    {
+      "case": "width-0/unicode-1",
+      "mupdf": "✦Violet\n",
+      "pypdf": "✦ Violet",
+      "same_geometry": true,
+      "same_pixels": true,
+      "wanted": "✦ Violet"
+    },
+    {
+      "case": "width-1/unicode-0",
+      "mupdf": "! Violet\n",
+      "pypdf": "✦ Violet",
+      "same_geometry": true,
+      "same_pixels": true,
+      "wanted": "✦ Violet"
+    },
+    {
+      "case": "width-1/unicode-1",
+      "mupdf": "✦Violet\n",
+      "pypdf": "✦ Violet",
+      "same_geometry": true,
+      "same_pixels": true,
+      "wanted": "✦ Violet"
+    },
+    {
+      "case": "width-1/unicode-1/literal-space",
+      "mupdf": "✦ Violet\n",
+      "pypdf": "✦  Violet",
+      "same_geometry": true,
+      "same_pixels": true,
+      "wanted": "✦ Violet"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 name: Native PDF dingbat gap evidence
 on:
   push:
-    paths: ['.github/workflows/pdf-dingbat-gap-native.yml','examples/pdf_dingbat_gap_replay.py','examples/pdf-dingbat-gap-*.json','examples/PDF-DINGBAT-GAP-REVIEW.md','tests/test_pdf_dingbat_gap_replay.py']
+    paths: ['.github/workflows/pdf-dingbat-gap-native.yml','examples/pdf_dingbat_gap_replay.py','examples/pdf-dingbat-gap-*.json','examples/PDF-DINGBAT-GAP-REVIEW.md','tests/test_pdf_dingbat_gap_replay.py','examples/pdf_dingbat_unicode_replay.py','examples/pdf-dingbat-unicode-*.json','tests/test_pdf_dingbat_unicode_replay.py']
   pull_request:
-    paths: ['.github/workflows/pdf-dingbat-gap-native.yml','examples/pdf_dingbat_gap_replay.py','examples/pdf-dingbat-gap-*.json','examples/PDF-DINGBAT-GAP-REVIEW.md','tests/test_pdf_dingbat_gap_replay.py']
+    paths: ['.github/workflows/pdf-dingbat-gap-native.yml','examples/pdf_dingbat_gap_replay.py','examples/pdf-dingbat-gap-*.json','examples/PDF-DINGBAT-GAP-REVIEW.md','tests/test_pdf_dingbat_gap_replay.py','examples/pdf_dingbat_unicode_replay.py','examples/pdf-dingbat-unicode-*.json','tests/test_pdf_dingbat_unicode_replay.py']
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pypdf==${{ matrix.version }} pymupdf==1.26.6 reportlab==4.4.10
-      - run: python -S -B -m unittest discover -s tests -p test_pdf_dingbat_gap_replay.py -v
+      - run: python -S -B -m unittest discover -s tests -p 'test_pdf_dingbat_*_replay.py' -v
       - run: |
           python -B -m examples.pdf_dingbat_gap_replay > actual.json
           python -c "import json; assert json.load(open('actual.json'))==json.load(open('examples/pdf-dingbat-gap-${{ matrix.report }}.json'))"
+          python -B -m examples.pdf_dingbat_unicode_replay > unicode.json
+          python -c "import json; assert json.load(open('unicode.json'))==json.load(open('examples/pdf-dingbat-unicode-${{ matrix.report }}.json'))"

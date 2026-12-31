@@ -43,3 +43,37 @@ independently approved raw PDF and exact intended text. This replay
 illustrates why geometry, Unicode mapping and spacing are separate
 acceptance dimensions. The two captured reports and native CI reproduce
 the measured counts and each checked reader's results.
+
+## Factorial controls: same pixels, different semantic extraction
+
+We separately varied exact widths and a one-code, explicit ToUnicode mapping,
+then added a fifth variant with authored literal space at nonzero gaps.
+For the latter, the starting pen is adjusted by Helvetica's space advance
+so the visible word does not move. This is a synthetic authoring control,
+not a recommendation to rewrite existing PDFs.
+
+Across each reader-version run there are 72 source arrangements and five
+variants (360 PDFs). **All 360 geometry checks and all 360 render-pixel
+hash comparisons match the arrangement's original.** Yet the dual-reader
+approved text receipt rejects:
+
+| Authored declarations | Rejected / 72 (each version) |
+| --- | ---: |
+| Neither | 72 |
+| Unicode mapping only | 56 |
+| Correct width only | 72 |
+| Correct width + Unicode | 48 |
+| Correct width + Unicode + literal space at nonzero gap | 36 |
+
+The 10 pt star, 6 pt gap control is illustrative: declaring width and
+Unicode gives pypdf `✦ Violet` but MuPDF `✦Violet`; explicitly authoring
+space gives MuPDF `✦ Violet` but pypdf `✦  Violet`. The visible
+page never changes. A single repair flag or blind whitespace normalization
+is therefore not a sufficient acceptance policy.
+
+```sh
+python -B -m examples.pdf_dingbat_unicode_replay
+```
+
+The [6.21.4](pdf-dingbat-unicode-6214.json) and [7.4.2](pdf-dingbat-unicode-742.json)
+reports retain exact counts and selected text for the controlled fixture.

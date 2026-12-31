@@ -8,13 +8,17 @@ from reportlab.pdfbase.rl_codecs import RL_Codecs
 RL_Codecs.register()
 CODES=(33,34,35,42,53,70,75,90,100,120,161,200)
 FONT=fitz.Font(fontname="zadb")
-def synthetic_pdf(code,size,gap,declared):
+def synthetic_pdf(code,size,gap,declared,unicode_map=False,literal_space=False):
     glyph=bytes([code]).decode("zapfdingbats")
     width=_fontdata.widthsByFontGlyph["ZapfDingbats"][_fontdata.encodings["ZapfDingbatsEncoding"][code]]
     if abs(FONT.glyph_advance(ord(glyph))*1000-width)>=.001:raise ValueError("independent font metrics disagree")
     x=Decimal(36)+Decimal(width*size)/1000+Decimal(gap)
-    content=f"BT /Mark {size} Tf 36 150 Td <{code:02x}> Tj ET\nBT /Word {size} Tf {x} 150 Td (Violet) Tj ET\n"
+    explicit=literal_space and gap>0
+    word_x=x-(Decimal(278*size)/1000 if explicit else 0)
+    word=" Violet" if explicit else "Violet"
+    content=f"BT /Mark {size} Tf 36 150 Td <{code:02x}> Tj ET\nBT /Word {size} Tf {word_x} 150 Td ({word}) Tj ET\n"
     extra=f" /FirstChar {code} /LastChar {code} /Widths [{width}]" if declared else ""
+    if unicode_map:extra+=" /ToUnicode 7 0 R"
     objects=[
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
@@ -22,6 +26,14 @@ def synthetic_pdf(code,size,gap,declared):
         f"<< /Length {len(content.encode('ascii'))} >>\nstream\n{content}endstream".encode(),
         f"<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats{extra} >>".encode(),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    if unicode_map:
+        cmap=("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+              "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+              "/CMapName /MarkerUnicode def\n/CMapType 2 def\n"
+              "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+              f"1 beginbfchar\n<{code:02X}> <{glyph.encode('utf-16-be').hex().upper()}>\nendbfchar\n"
+              "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n").encode("ascii")
+        objects.append(f"<< /Length {len(cmap)} >>\nstream\n".encode()+cmap+b"endstream")
     raw=bytearray(b"%PDF-1.4\n")
     offsets=[]
     for i,o in enumerate(objects,1):

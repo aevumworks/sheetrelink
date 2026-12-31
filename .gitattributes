@@ -3,3 +3,4 @@
 
 # Native dingbat replay evidence
 /examples/pdf-dingbat-gap-*.json -text
+/examples/pdf-dingbat-unicode-*.json -text
