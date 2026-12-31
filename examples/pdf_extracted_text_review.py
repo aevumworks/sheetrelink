@@ -42,7 +42,7 @@ def line_end(text):
 def review(pdf,plan,pin):
     p=load(plan,pin)
     if not 0<len(pdf)<=MAX_PDF or sha(pdf)!=p["pdf_sha256"]:raise ValueError("PDF pin or extent")
-    from pypdf import PdfReader
+    from pypdf import PdfReader, __version__
     from pypdf.errors import PyPdfError
     import pymupdf
     try:reader=PdfReader(io.BytesIO(pdf),strict=True)
@@ -64,7 +64,8 @@ def review(pdf,plan,pin):
             rows.append({"page":k+1,"space_width":width,"pypdf_matches":a==e,
                          "mupdf_matches":b==e,"readers_agree":a==b})
     return {"matched":all(r["pypdf_matches"] and r["mupdf_matches"] for r in rows),
-            "pdf_sha256":p["pdf_sha256"],"plan_sha256":pin,"pages":rows}
+            "pdf_sha256":p["pdf_sha256"],"plan_sha256":pin,"pages":rows,
+            "pypdf_version":__version__,"mupdf_version":pymupdf.VersionBind}
 
 def read(path,limit):
     with path.open("rb") as f:return f.read(limit+1)

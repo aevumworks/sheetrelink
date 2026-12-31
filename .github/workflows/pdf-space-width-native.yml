@@ -1,9 +1,9 @@
 name: Native PDF plain text spacing
 on:
   push:
-    paths: ['.github/workflows/pdf-space-width-native.yml','examples/pdf_space_width_replay.py','examples/pdf_extracted_text_review.py','examples/pdf-space-width-*.json','examples/PDF-EXTRACTED-TEXT-REVIEW.md','tests/test_pdf_extracted_text_review.py']
+    paths: ['.github/workflows/pdf-space-width-native.yml','examples/pdf_space_width_replay.py','examples/pdf_extracted_text_trial.py','examples/pdf-extracted-text-trial-*.json','examples/pdf_extracted_text_review.py','examples/pdf-space-width-*.json','examples/PDF-EXTRACTED-TEXT-REVIEW.md','tests/test_pdf_extracted_text_review.py']
   pull_request:
-    paths: ['.github/workflows/pdf-space-width-native.yml','examples/pdf_space_width_replay.py','examples/pdf_extracted_text_review.py','examples/pdf-space-width-*.json','examples/PDF-EXTRACTED-TEXT-REVIEW.md','tests/test_pdf_extracted_text_review.py']
+    paths: ['.github/workflows/pdf-space-width-native.yml','examples/pdf_space_width_replay.py','examples/pdf_extracted_text_trial.py','examples/pdf-extracted-text-trial-*.json','examples/pdf_extracted_text_review.py','examples/pdf-space-width-*.json','examples/PDF-EXTRACTED-TEXT-REVIEW.md','tests/test_pdf_extracted_text_review.py']
 permissions:
   contents: read
 jobs:
@@ -28,3 +28,5 @@ jobs:
       - run: |
           python -B -m examples.pdf_space_width_replay > actual.json
           python -c "import json; assert json.load(open('actual.json'))==json.load(open('examples/pdf-space-width-${{ matrix.report }}.json'))"
+          python -B -m examples.pdf_extracted_text_trial > trial.json
+          python -c "import json; assert json.load(open('trial.json'))==json.load(open('examples/pdf-extracted-text-trial-${{ matrix.report }}.json'))"

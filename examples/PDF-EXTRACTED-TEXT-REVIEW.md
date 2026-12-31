@@ -28,6 +28,16 @@ python -m pip install pypdf==7.4.2 pymupdf==1.26.6
 python -B -m examples.pdf_space_width_replay
 ```
 
+## One-command CLI trial
+
+Run `python -B -m examples.pdf_extracted_text_trial` with either pinned reader
+version. Seven real CLI invocations use temporary Unicode/space filenames:
+zero-gap and real-gap controls, a wrong expected text, and incorrect PDF/plan
+pins. The older version yields 0,0,0,0,1,2,2; the newer version yields
+0,1,0,1,1,2,2. Each receipt includes both reader versions and an explicit
+reader-agreement flag; both inputs remain byte-identical. This is a native
+reader trial, not a dependency-free or full document acceptance guarantee.
+
 ## Apply the receipt to a pinned local PDF
 
 Create a reviewed JSON contract with the PDF digest, selected 1-based pages,
