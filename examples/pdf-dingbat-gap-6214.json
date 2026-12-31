@@ -1,0 +1,256 @@
+{
+  "controls": [
+    {
+      "code": 70,
+      "declared": false,
+      "expected": "✦Violet",
+      "gap": 0,
+      "geometry": true,
+      "mupdf_text": "!Violet\n",
+      "pypdf_text": "✦Violet"
+    },
+    {
+      "code": 70,
+      "declared": true,
+      "expected": "✦Violet",
+      "gap": 0,
+      "geometry": true,
+      "mupdf_text": "!Violet\n",
+      "pypdf_text": "✦Violet"
+    },
+    {
+      "code": 70,
+      "declared": false,
+      "expected": "✦ Violet",
+      "gap": 6,
+      "geometry": true,
+      "mupdf_text": "! Violet\n",
+      "pypdf_text": "✦Violet"
+    },
+    {
+      "code": 70,
+      "declared": true,
+      "expected": "✦ Violet",
+      "gap": 6,
+      "geometry": true,
+      "mupdf_text": "! Violet\n",
+      "pypdf_text": "✦ Violet"
+    },
+    {
+      "code": 70,
+      "declared": false,
+      "expected": "✦ Violet",
+      "gap": 12,
+      "geometry": true,
+      "mupdf_text": "!\nViolet\n",
+      "pypdf_text": "✦ Violet"
+    },
+    {
+      "code": 70,
+      "declared": true,
+      "expected": "✦ Violet",
+      "gap": 12,
+      "geometry": true,
+      "mupdf_text": "!\nViolet\n",
+      "pypdf_text": "✦ Violet"
+    }
+  ],
+  "counts": {
+    "bare/gap0": {
+      "calls": 24,
+      "dual_receipt_rejected": 24,
+      "geometry_wrong": 0,
+      "mupdf_text_wrong": 24,
+      "wrong": 0,
+      "wrong_glyph": 0
+    },
+    "bare/gap12": {
+      "calls": 24,
+      "dual_receipt_rejected": 24,
+      "geometry_wrong": 0,
+      "mupdf_text_wrong": 24,
+      "wrong": 14,
+      "wrong_glyph": 0
+    },
+    "bare/gap6": {
+      "calls": 24,
+      "dual_receipt_rejected": 24,
+      "geometry_wrong": 0,
+      "mupdf_text_wrong": 24,
+      "wrong": 24,
+      "wrong_glyph": 0
+    },
+    "declared/gap0": {
+      "calls": 24,
+      "dual_receipt_rejected": 24,
+      "geometry_wrong": 0,
+      "mupdf_text_wrong": 24,
+      "wrong": 0,
+      "wrong_glyph": 0
+    },
+    "declared/gap12": {
+      "calls": 24,
+      "dual_receipt_rejected": 24,
+      "geometry_wrong": 0,
+      "mupdf_text_wrong": 24,
+      "wrong": 0,
+      "wrong_glyph": 0
+    },
+    "declared/gap6": {
+      "calls": 24,
+      "dual_receipt_rejected": 24,
+      "geometry_wrong": 0,
+      "mupdf_text_wrong": 24,
+      "wrong": 0,
+      "wrong_glyph": 0
+    }
+  },
+  "examples": [
+    {
+      "actual": "✁Violet",
+      "code": 33,
+      "declared": false,
+      "expected": "✁ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "✁",
+      "origin": 51.74,
+      "size": 10,
+      "width": 974
+    },
+    {
+      "actual": "✁Violet",
+      "code": 33,
+      "declared": false,
+      "expected": "✁ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "✁",
+      "origin": 59.532,
+      "size": 18,
+      "width": 974
+    },
+    {
+      "actual": "✁Violet",
+      "code": 33,
+      "declared": false,
+      "expected": "✁ Violet",
+      "gap": 12,
+      "geometry": true,
+      "glyph": "✁",
+      "origin": 65.532,
+      "size": 18,
+      "width": 974
+    },
+    {
+      "actual": "✂Violet",
+      "code": 34,
+      "declared": false,
+      "expected": "✂ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "✂",
+      "origin": 51.61,
+      "size": 10,
+      "width": 961
+    },
+    {
+      "actual": "✂Violet",
+      "code": 34,
+      "declared": false,
+      "expected": "✂ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "✂",
+      "origin": 59.298,
+      "size": 18,
+      "width": 961
+    },
+    {
+      "actual": "✂Violet",
+      "code": 34,
+      "declared": false,
+      "expected": "✂ Violet",
+      "gap": 12,
+      "geometry": true,
+      "glyph": "✂",
+      "origin": 65.298,
+      "size": 18,
+      "width": 961
+    },
+    {
+      "actual": "✃Violet",
+      "code": 35,
+      "declared": false,
+      "expected": "✃ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "✃",
+      "origin": 51.74,
+      "size": 10,
+      "width": 974
+    },
+    {
+      "actual": "✃Violet",
+      "code": 35,
+      "declared": false,
+      "expected": "✃ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "✃",
+      "origin": 59.532,
+      "size": 18,
+      "width": 974
+    },
+    {
+      "actual": "✃Violet",
+      "code": 35,
+      "declared": false,
+      "expected": "✃ Violet",
+      "gap": 12,
+      "geometry": true,
+      "glyph": "✃",
+      "origin": 65.532,
+      "size": 18,
+      "width": 974
+    },
+    {
+      "actual": "☛Violet",
+      "code": 42,
+      "declared": false,
+      "expected": "☛ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "☛",
+      "origin": 51.6,
+      "size": 10,
+      "width": 960
+    },
+    {
+      "actual": "☛Violet",
+      "code": 42,
+      "declared": false,
+      "expected": "☛ Violet",
+      "gap": 6,
+      "geometry": true,
+      "glyph": "☛",
+      "origin": 59.28,
+      "size": 18,
+      "width": 960
+    },
+    {
+      "actual": "☛Violet",
+      "code": 42,
+      "declared": false,
+      "expected": "☛ Violet",
+      "gap": 12,
+      "geometry": true,
+      "glyph": "☛",
+      "origin": 65.28,
+      "size": 18,
+      "width": 960
+    }
+  ],
+  "mupdf": "1.26.6",
+  "pypdf": "6.21.4"
+}

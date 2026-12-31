@@ -63,3 +63,5 @@ The receipt does not include page text in its report or modify either file.
 Scope: selected page text in plain reader order and chosen settings, not
 OCR, PDF viewer rendering, language correctness, arbitrary reading order,
 font repair or an automatic substitute for human-approved text.
+
+Related: [Standard 14 dingbat markers and spacing](PDF-DINGBAT-GAP-REVIEW.md) demonstrate correct native geometry with separate Unicode and whitespace mismatches.
