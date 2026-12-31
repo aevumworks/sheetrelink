@@ -13,6 +13,8 @@ when its in-memory object was a float. MuPDF reported the expected
 numeric flag value for every sample, including the two stored reals.
 A saved-file receipt therefore cannot predict all in-memory failures.
 
+Upstream status (2026-12-31): VineetLoyer's [writer fix #4748](https://github.com/py-pdf/pypdf/pull/4748) merged to main as `ad35880` on Dec 30. The [current PyPI release, 7.4.2](https://pypi.org/project/pypdf/7.4.2/), predates that merge. The fix preserves plain Python integers when writing new annotation dictionaries; it does not change deliberate floating-point inputs or repair saved PDFs already containing `/Ff 0.0`. The reviewer explicitly confirmed that the latter still fail when filled. The historical tests below therefore remain applicable to their pinned versions, and saved-file acceptance remains a separate check.
+
 ## Review saved evidence
 
 Create an independently approved JSON field-name map (e.g.
