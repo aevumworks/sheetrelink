@@ -1,9 +1,9 @@
 name: Native whole-cell PDF crop receipt
 on:
   push:
-    paths: ['.github/workflows/pdf-crop-grid-native.yml','examples/pdf_crop_grid_receipt.py','examples/pdf_crop_grid_replay.py','examples/pdf-crop-grid-*.json','tests/test_pdf_crop_grid_receipt.py']
+    paths: ['.github/workflows/pdf-crop-grid-native.yml','examples/pdf_crop_grid_receipt.py','examples/pdf_crop_grid_replay.py','examples/pdf-crop-grid-*.json','tests/test_pdf_crop_grid_receipt.py','examples/pdf_crop_grid_file_review.py','tests/test_pdf_crop_grid_file_review.py']
   pull_request:
-    paths: ['.github/workflows/pdf-crop-grid-native.yml','examples/pdf_crop_grid_receipt.py','examples/pdf_crop_grid_replay.py','examples/pdf-crop-grid-*.json','tests/test_pdf_crop_grid_receipt.py']
+    paths: ['.github/workflows/pdf-crop-grid-native.yml','examples/pdf_crop_grid_receipt.py','examples/pdf_crop_grid_replay.py','examples/pdf-crop-grid-*.json','tests/test_pdf_crop_grid_receipt.py','examples/pdf_crop_grid_file_review.py','tests/test_pdf_crop_grid_file_review.py']
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,7 @@ jobs:
           python-version: '3.12'
       - run: python -S -B -m unittest discover -s tests -p test_pdf_crop_grid_receipt.py
       - run: python -m pip install pdfplumber==${{ matrix.version }} pdfminer.six==${{ matrix.miner }} reportlab==4.4.10
+      - run: python -B -m unittest discover -s tests -p test_pdf_crop_grid_file_review.py
       - run: |
           python -B -m examples.pdf_crop_grid_replay > actual.json
           python -c "import json; assert json.load(open('actual.json'))==json.load(open('examples/pdf-crop-grid-${{ matrix.tag }}.json'))"

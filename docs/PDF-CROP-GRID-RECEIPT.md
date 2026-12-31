@@ -35,3 +35,28 @@ for the independent receipt tests. In an isolated environment with one pinned
 pdfplumber version and ReportLab 4.4.10, run
 `python -B -m examples.pdf_crop_grid_replay` to regenerate the native evidence.
 The expected results are the two JSON files in examples/.
+
+## Review a trusted file rather than an in-memory fixture
+
+Create an independently approved JSON plan with the SHA-256 of the exact PDF,
+a one-based page number, crop coordinates in pdfplumber's page coordinate frame
+(left, top, right, bottom), and literal expected rectangular rows. For example:
+
+```json
+{"pdf_sha256":"<64 lowercase hex digits>","page":1,"crop":[50,100,160,140],"rows":[["R0C0","R0C1"]]}
+```
+
+Record the SHA-256 of the approved JSON through a separate approval step, then run:
+
+```sh
+python -B -m examples.pdf_crop_grid_file_review trusted.pdf approved.json --require-approved-sha256 <approved-json-sha256>
+```
+
+The reader extracts the real file's selected grid; the expected cells must not
+come from that same extractor. The source and plan remain unchanged. Exit
+status 0 means the exact grid and edge-containment checks passed; 1 means a
+discrepancy; 2 means no usable evidence (including stale source/plan identity).
+Use only trusted PDFs and whole-cell crops; this is not a generic PDF validator,
+a sandbox, or a table reconstruction tool. The native tests exercise 18 actual
+files (14 matches, 4 connected-path discrepancies), Chinese/space paths,
+changed source and plan, missing pages, and same-shape text mismatches.
