@@ -24,7 +24,7 @@ jobs:
           python-version: '3.12'
       - run: python -S -B -m unittest discover -s tests -p test_pdf_crop_grid_receipt.py
       - run: python -m pip install pdfplumber==${{ matrix.version }} pdfminer.six==${{ matrix.miner }} reportlab==4.4.10
-      - run: python -B -m unittest discover -s tests -p test_pdf_crop_grid_file_review.py
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests',pattern='test_pdf_crop_grid_file_review.py')); assert r.wasSuccessful() and r.testsRun==6 and not r.skipped"
       - run: |
           python -B -m examples.pdf_crop_grid_replay > actual.json
           python -c "import json; assert json.load(open('actual.json'))==json.load(open('examples/pdf-crop-grid-${{ matrix.tag }}.json'))"

@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import itertools
 import json
 from pathlib import Path
@@ -8,12 +9,15 @@ import tempfile
 import unittest
 
 from examples.pdf_crop_grid_replay import pdf_bytes, cell, bounds
+from examples.pdf_crop_grid_file_review import load_plan
 
 
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+@unittest.skipUnless(importlib.util.find_spec("pdfplumber") and importlib.util.find_spec("reportlab"),
+                     "optional native PDF crop reader and fixture writer required")
 class FileReviewTests(unittest.TestCase):
     def invoke(self, paper, plan, *, pin=None):
         with tempfile.TemporaryDirectory() as tmp:
@@ -77,6 +81,22 @@ class FileReviewTests(unittest.TestCase):
         raw, plan = self.fixture()
         self.assertEqual(self.invoke(raw, {**plan, "rows": [["a"], ["b", "c"]]}).returncode, 2)
         self.assertEqual(self.invoke(raw, {**plan, "rows": [[None]]}).returncode, 2)
+
+
+class PlanTests(unittest.TestCase):
+    def test_identity_and_literal_rows(self):
+        plan = {"pdf_sha256": "a" * 64, "page": 1, "crop": [50, 100, 160, 140],
+                "rows": [["A", ""]]}
+        raw = json.dumps(plan).encode()
+        self.assertEqual(load_plan(raw, digest(raw)), plan)
+        with self.assertRaises(ValueError):
+            load_plan(raw, "0" * 64)
+        for changed in ({"page": True}, {"crop": [0, 0, 0, 1]}, {"rows": [[None]]},
+                        {"rows": [["a"], ["b", "c"]]}, {"pdf_sha256": "wrong"}):
+            with self.subTest(changed=changed):
+                invalid = json.dumps({**plan, **changed}).encode()
+                with self.assertRaises(ValueError):
+                    load_plan(invalid, digest(invalid))
 
 
 if __name__ == "__main__":
