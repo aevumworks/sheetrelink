@@ -1,0 +1,29 @@
+name: Native whole-cell PDF crop receipt
+on:
+  push:
+    paths: ['.github/workflows/pdf-crop-grid-native.yml','examples/pdf_crop_grid_receipt.py','examples/pdf_crop_grid_replay.py','examples/pdf-crop-grid-*.json','tests/test_pdf_crop_grid_receipt.py']
+  pull_request:
+    paths: ['.github/workflows/pdf-crop-grid-native.yml','examples/pdf_crop_grid_receipt.py','examples/pdf_crop_grid_replay.py','examples/pdf-crop-grid-*.json','tests/test_pdf_crop_grid_receipt.py']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - {version: '0.11.9', miner: '20251230', tag: '0119'}
+          - {version: '0.11.11', miner: '20260107', tag: '01111'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest discover -s tests -p test_pdf_crop_grid_receipt.py
+      - run: python -m pip install pdfplumber==${{ matrix.version }} pdfminer.six==${{ matrix.miner }} reportlab==4.4.10
+      - run: |
+          python -B -m examples.pdf_crop_grid_replay > actual.json
+          python -c "import json; assert json.load(open('actual.json'))==json.load(open('examples/pdf-crop-grid-${{ matrix.tag }}.json'))"

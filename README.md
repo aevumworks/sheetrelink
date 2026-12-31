@@ -12,6 +12,8 @@ SheetRelink learns a small visual matching model from the earlier PDF on your CP
 
 **PDF positioning QA:** [Reproduce rotated crop-local rectangle placement](examples/PDF-CROP-RECT-REVIEW.md) with independent saved path and raster checks.
 
+**PDF extraction QA:** [Whole-cell crop grid receipt](docs/PDF-CROP-GRID-RECEIPT.md) checks escaped edges and phantom cells; [four-corner containment](docs/QUAD-CONTAINMENT-REPLAY.md) verifies rotated convex-region membership. Both use synthetic controls.
+
 ## Try it on six fictional drawings
 
 Use Python 3.10+ in a clean environment. From the extracted source directory, run
